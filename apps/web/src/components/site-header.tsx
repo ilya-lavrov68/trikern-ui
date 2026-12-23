@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from "react"
-import { Link, NavLink } from "react-router-dom"
+import { Link, NavLink, useLocation } from "react-router-dom"
 import { Github, Moon, Search, Sun } from "lucide-react"
 import { Button } from "@trikern/ui/components/button"
 import { cn } from "@trikern/ui/lib/utils"
+import { ComponentsSidebarMobile } from "@/components/components-sidebar"
 import { useTheme } from "@/components/theme-provider"
 
 const MobileNav = lazy(() =>
@@ -38,6 +39,8 @@ function isEditableTarget(target: EventTarget | null) {
 export function SiteHeader() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  const isComponentDetail = /^\/components\/[^/]+$/.test(pathname)
   const { theme, setTheme } = useTheme()
 
   useEffect(() => {
@@ -65,30 +68,34 @@ export function SiteHeader() {
     <>
       <header className="cn-glass-bar sticky top-0 z-50">
         <div className="site-container flex h-14 min-w-0 items-center gap-2 sm:gap-3">
-          <Suspense
-            fallback={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
+          {isComponentDetail ? (
+            <ComponentsSidebarMobile />
+          ) : (
+            <Suspense
+              fallback={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="lg:hidden"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Открыть меню"
+                >
+                  <span aria-hidden="true" className="flex flex-col gap-1">
+                    <span className="h-px w-4 bg-current" />
+                    <span className="h-px w-4 bg-current" />
+                  </span>
+                </Button>
+              }
+            >
+              <MobileNav
+                items={navItems}
+                open={mobileMenuOpen}
+                onOpenChange={setMobileMenuOpen}
                 className="lg:hidden"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Открыть меню"
-              >
-                <span aria-hidden="true" className="flex flex-col gap-1">
-                  <span className="h-px w-4 bg-current" />
-                  <span className="h-px w-4 bg-current" />
-                </span>
-              </Button>
-            }
-          >
-            <MobileNav
-              items={navItems}
-              open={mobileMenuOpen}
-              onOpenChange={setMobileMenuOpen}
-              className="lg:hidden"
-            />
-          </Suspense>
+              />
+            </Suspense>
+          )}
 
           <Link
             to="/"
