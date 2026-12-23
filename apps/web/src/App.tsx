@@ -81,23 +81,49 @@ function PageLoading() {
 
 function RouteContent() {
   const { pathname } = useLocation()
+  const isComponentDetail = /^\/components\/[^/]+/.test(pathname)
 
   return (
     <div key={pathname}>
-      <Suspense fallback={<PageLoading />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/docs" element={<DocsPage />} />
-          <Route path="/docs/:slug" element={<DocsPage />} />
-          <Route path="/installation" element={<DocsPage />} />
-          <Route path="/components" element={<ComponentsPage />} />
-          <Route path="/components/:slug" element={<ComponentPage />} />
-          <Route path="/blocks" element={<BlocksPage />} />
-          <Route path="/charts" element={<ChartsPage />} />
-          <Route path="/themes" element={<ThemesPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
+      {isComponentDetail ? (
+        /* shadcn-style docs layout: fixed left sidebar + content + TOC */
+        <div className="mx-auto flex w-full min-w-0 max-w-[90rem]">
+          <aside className="w-64 shrink-0">
+            <ComponentsSidebar />
+          </aside>
+          <div className="min-w-0 flex-1">
+            <Suspense fallback={<PageLoading />}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/docs" element={<DocsPage />} />
+                <Route path="/docs/:slug" element={<DocsPage />} />
+                <Route path="/installation" element={<DocsPage />} />
+                <Route path="/components" element={<ComponentsPage />} />
+                <Route path="/components/:slug" element={<ComponentPage />} />
+                <Route path="/blocks" element={<BlocksPage />} />
+                <Route path="/charts" element={<ChartsPage />} />
+                <Route path="/themes" element={<ThemesPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </div>
+        </div>
+      ) : (
+        <Suspense fallback={<PageLoading />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/docs" element={<DocsPage />} />
+            <Route path="/docs/:slug" element={<DocsPage />} />
+            <Route path="/installation" element={<DocsPage />} />
+            <Route path="/components" element={<ComponentsPage />} />
+            <Route path="/components/:slug" element={<ComponentPage />} />
+            <Route path="/blocks" element={<BlocksPage />} />
+            <Route path="/charts" element={<ChartsPage />} />
+            <Route path="/themes" element={<ThemesPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      )}
     </div>
   )
 }
