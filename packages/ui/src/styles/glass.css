@@ -1,0 +1,73 @@
+/* ---------------------------------------------------------------------------
+ * Maia glass — single source of truth for translucent floating surfaces.
+ *
+ * Tokens live here (packages/ui) so every consumer gets the same look;
+ * apps/web only re-exports them via `@import`. Optimisations:
+ *   - one backdrop-filter layer per surface (no stacked blur wrappers);
+ *   - saturate is driven by a token, not hard-coded per component;
+ *   - `prefers-reduced-transparency` falls back to opaque card colors;
+ *   - `@supports` fallback for browsers without backdrop-filter.
+ * ------------------------------------------------------------------------- */
+
+@layer base {
+  :root {
+    --glass-fill: oklch(0.995 0 0 / 72%);
+    --glass-fill-strong: oklch(0.955 0.004 264 / 82%);
+    --glass-edge: oklch(0.55 0.003 264 / 10%);
+    --glass-highlight: oklch(1 0 0 / 10%);
+    --glass-saturate: 180%;
+    --glass-blur: 16px;
+    --glass-blur-bar: 24px;
+  }
+
+  .dark {
+    --glass-fill: oklch(0.204 0 0 / 78%);
+    --glass-fill-strong: oklch(0.178 0 0 / 86%);
+    --glass-edge: oklch(0.35 0.003 264 / 45%);
+    --glass-highlight: oklch(1 0 0 / 6%);
+  }
+}
+
+@layer components {
+  .cn-glass {
+    background-color: var(--glass-fill);
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для плавающих поверхностей. */
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для плавающих поверхностей. */
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow:
+      inset 0 0 0 1px var(--glass-edge),
+      inset 0 1px 0 0 var(--glass-highlight);
+  }
+
+  .cn-glass-bar {
+    background-color: var(--glass-fill-strong);
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для навигации над прокручиваемой страницей. */
+    -webkit-backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для навигации над прокручиваемой страницей. */
+    backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
+    box-shadow: inset 0 -1px 0 0 var(--glass-edge);
+  }
+
+  /* Accessibility: honour the OS "reduce transparency" preference — drop the
+   * expensive backdrop-filter entirely and use opaque surfaces instead. */
+  @media (prefers-reduced-transparency: reduce) {
+    .cn-glass,
+    .cn-glass-bar {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: var(--card);
+    }
+  }
+
+  @supports not (
+    /* avoid-ai-design-ignore: K3 — fallback для браузеров без поддержки стекла. */
+      (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .cn-glass,
+    .cn-glass-bar {
+      background-color: var(--card);
+      box-shadow: none;
+    }
+  }
+}

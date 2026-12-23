@@ -18,6 +18,38 @@
   --ease-in-out-x: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ---------------------------------------------------------------------------
+ * Overlay timing unification (X motion language).
+ *
+ * The theme stylesheet uses tw-animate-css keyframe animations with the
+ * default `duration-100` on every floating surface (dialog, popover, menu,
+ * tooltip, sheet, …). X/Twitter motion is decisive but not abrupt:
+ *   enter 200ms / exit 150ms with the X deceleration curve.
+ * We override the animation duration/easing via the CSS variables that
+ * tw-animate-css consumes (`--tw-animation-duration` / `--tw-ease`), so the
+ * per-component classes keep working and stay overridable by users.
+ * ------------------------------------------------------------------------- */
+.style-maia {
+  /* Dialogs, alert dialogs, sheets, drawers, popovers, menus, tooltips… */
+  [data-slot$="-overlay"],
+  [data-slot$="-content"],
+  [data-slot="combobox-popup"],
+  [data-slot="combobox-list"],
+  [data-slot="popover-content"],
+  [data-slot="tooltip-content"] {
+    --tw-animation-duration: var(--cn-duration-base, 200ms);
+    --tw-ease: var(--ease-out-x);
+  }
+
+  /* Exits are snappier than enters — classic X pattern. */
+  [data-slot$="-overlay"][data-closed],
+  [data-slot$="-overlay"][data-exiting],
+  [data-slot$="-content"][data-closed],
+  [data-slot$="-content"][data-exiting] {
+    --tw-animation-duration: var(--cn-duration-fast, 150ms);
+  }
+}
+
 .style-maia {
   /* MARK: Accordion — smooth BOTH open and close.
    * Bug fixed: previously the panel jumped to open instantly because the

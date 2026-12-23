@@ -63,7 +63,7 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className="site-glass-bar sticky top-0 z-50">
+      <header className="cn-glass-bar sticky top-0 z-50">
         <div className="site-container flex h-14 min-w-0 items-center gap-2 sm:gap-3">
           <Suspense
             fallback={
