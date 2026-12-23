@@ -1,18 +1,6 @@
 @layer base {
   :root {
     --header-height: 3.5rem;
-    --glass-fill: oklch(0.995 0 0 / 72%);
-    --glass-fill-strong: oklch(0.955 0.004 264 / 82%);
-    --glass-edge: oklch(0.55 0.003 264 / 10%);
-    --glass-highlight: oklch(1 0 0 / 10%);
-    --glass-saturate: 180%;
-  }
-
-  .dark {
-    --glass-fill: oklch(0.204 0 0 / 78%);
-    --glass-fill-strong: oklch(0.178 0 0 / 86%);
-    --glass-edge: oklch(0.35 0.003 264 / 45%);
-    --glass-highlight: oklch(1 0 0 / 6%);
   }
 
   html {
@@ -76,36 +64,8 @@
     scrollbar-color: var(--border) transparent;
   }
 
-  .site-glass {
-    background-color: var(--glass-fill);
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для плавающих поверхностей. */
-    -webkit-backdrop-filter: blur(16px) saturate(var(--glass-saturate));
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для плавающих поверхностей. */
-    backdrop-filter: blur(16px) saturate(var(--glass-saturate));
-    box-shadow:
-      inset 0 0 0 1px var(--glass-edge),
-      inset 0 1px 0 0 var(--glass-highlight);
-  }
-
-  .site-glass-bar {
-    background-color: var(--glass-fill-strong);
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для навигации над прокручиваемой страницей. */
-    -webkit-backdrop-filter: blur(24px) saturate(var(--glass-saturate));
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для навигации над прокручиваемой страницей. */
-    backdrop-filter: blur(24px) saturate(var(--glass-saturate));
-    box-shadow: inset 0 -1px 0 0 var(--glass-edge);
-  }
-
-  @supports not (
-    /* avoid-ai-design-ignore: K3 — fallback для браузеров без поддержки стекла. */
-      (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
-  ) {
-    .site-glass,
-    .site-glass-bar {
-      background-color: var(--card);
-      box-shadow: none;
-    }
-  }
+  /* Glass tokens & utilities moved to @trikern/ui (styles/glass.css) —
+   * single source of truth for the whole library. */
 }
 
 @media (min-width: 640px) {
