@@ -127,24 +127,25 @@ export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
       title="Поиск по Trikern UI"
       description="Найдите страницу документации или компонент"
       showCloseButton
-      className="top-[15%] max-h-[70vh] sm:max-w-xl"
+      className="top-[10vh] max-h-[80vh] w-[calc(100vw-2rem)] max-w-xl gap-0 overflow-hidden border border-border bg-popover p-0 text-popover-foreground shadow-2xl ring-1 ring-foreground/10 sm:max-w-2xl"
     >
       <Command
         label="Поиск по документации и компонентам"
         loop
-        className="h-[min(70vh,460px)] rounded-xl bg-transparent p-0"
+        className="h-[min(72vh,38rem)] rounded-2xl border-0 bg-popover p-0 text-popover-foreground"
       >
-        <div className="shrink-0 border-b px-3 pr-12">
+        <div className="site-search-input-shell shrink-0 border-b bg-popover px-4 py-3 pr-14">
           <CommandInput
             autoFocus
             aria-label="Поиск по документации и компонентам"
-            placeholder="Введите название компонента или раздела…"
+            placeholder="Найти компонент, раздел или документацию…"
+            className="text-base placeholder:text-muted-foreground/80"
           />
         </div>
         <CommandEmpty className="px-4 py-10 text-center text-sm text-muted-foreground">
           Ничего не найдено. Проверьте запрос или введите другое слово.
         </CommandEmpty>
-        <CommandList className="min-h-0 flex-1 p-2">
+        <CommandList className="max-h-none min-h-0 flex-1 p-2">
           {searchGroups.map(({ name, items }) => (
             <CommandGroup key={name} heading={name}>
               {items.map((item) => (
@@ -176,7 +177,7 @@ export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
             </CommandGroup>
           ))}
         </CommandList>
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-muted/30 px-4 py-3 text-[11px] text-muted-foreground">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t bg-muted px-4 py-3 text-[11px] text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
             <kbd className="rounded border bg-background px-1.5 py-0.5 font-sans text-[10px]">
               ↑↓

@@ -1,19 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from "react"
-import { Link, NavLink } from "react-router-dom"
+import { Link, NavLink, useLocation } from "react-router-dom"
 import { Github, Moon, Search, Sun } from "lucide-react"
 import { Button } from "@trikern/ui/components/button"
 import { cn } from "@trikern/ui/lib/utils"
+import { ComponentsSidebarMobile } from "@/components/components-sidebar"
 import { useTheme } from "@/components/theme-provider"
 
 const MobileNav = lazy(() =>
   import("@/components/mobile-nav").then((module) => ({
     default: module.MobileNav,
-  }))
-)
-
-const SiteSearchDialog = lazy(() =>
-  import("@/components/site-search-dialog").then((module) => ({
-    default: module.SiteSearchDialog,
   }))
 )
 
@@ -35,9 +30,15 @@ function isEditableTarget(target: EventTarget | null) {
   )
 }
 
-export function SiteHeader() {
-  const [searchOpen, setSearchOpen] = useState(false)
+type SiteHeaderProps = {
+  onOpenSearch: () => void
+  onToggleSearch: () => void
+}
+
+export function SiteHeader({ onOpenSearch, onToggleSearch }: SiteHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  const isComponentDetail = /^\/components\/[^/]+$/.test(pathname)
   const { theme, setTheme } = useTheme()
 
   useEffect(() => {
@@ -48,47 +49,54 @@ export function SiteHeader() {
       if (((event.metaKey || event.ctrlKey) && key === "k") || key === "/") {
         event.preventDefault()
         setMobileMenuOpen(false)
-        setSearchOpen((open) => !open)
+        onToggleSearch()
       }
     }
 
     document.addEventListener("keydown", handleShortcut)
     return () => document.removeEventListener("keydown", handleShortcut)
-  }, [])
+  }, [onToggleSearch])
 
   const openSearch = () => {
     setMobileMenuOpen(false)
-    setSearchOpen(true)
+    onOpenSearch()
   }
 
   return (
     <>
       <header className="cn-glass-bar sticky top-0 z-50">
         <div className="site-container flex h-14 min-w-0 items-center gap-2 sm:gap-3">
-          <Suspense
-            fallback={
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-sm"
-                className="lg:hidden"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Открыть меню"
-              >
-                <span aria-hidden="true" className="flex flex-col gap-1">
-                  <span className="h-px w-4 bg-current" />
-                  <span className="h-px w-4 bg-current" />
-                </span>
-              </Button>
-            }
-          >
-            <MobileNav
-              items={navItems}
-              open={mobileMenuOpen}
-              onOpenChange={setMobileMenuOpen}
-              className="lg:hidden"
+          {isComponentDetail ? (
+            <ComponentsSidebarMobile
+              key={pathname}
+              onOpenSearch={onOpenSearch}
             />
-          </Suspense>
+          ) : (
+            <Suspense
+              fallback={
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  className="lg:hidden"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Открыть меню"
+                >
+                  <span aria-hidden="true" className="flex flex-col gap-1">
+                    <span className="h-px w-4 bg-current" />
+                    <span className="h-px w-4 bg-current" />
+                  </span>
+                </Button>
+              }
+            >
+              <MobileNav
+                items={navItems}
+                open={mobileMenuOpen}
+                onOpenChange={setMobileMenuOpen}
+                className="lg:hidden"
+              />
+            </Suspense>
+          )}
 
           <Link
             to="/"
@@ -131,7 +139,7 @@ export function SiteHeader() {
               type="button"
               variant="outline"
               size="sm"
-              className="hidden w-40 justify-between rounded-md bg-background/60 px-2.5 text-muted-foreground hover:bg-background xl:inline-flex"
+              className="hidden w-40 justify-between rounded-md border-border bg-background px-2.5 text-muted-foreground hover:bg-muted xl:inline-flex"
               onClick={openSearch}
               aria-label="Поиск по сайту"
             >
@@ -145,9 +153,9 @@ export function SiteHeader() {
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="icon-sm"
-              className="xl:hidden"
+              className="border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground xl:hidden"
               onClick={openSearch}
               aria-label="Поиск по сайту"
               title="Поиск"
@@ -192,12 +200,6 @@ export function SiteHeader() {
           </div>
         </div>
       </header>
-
-      {searchOpen && (
-        <Suspense fallback={null}>
-          <SiteSearchDialog onClose={() => setSearchOpen(false)} />
-        </Suspense>
-      )}
     </>
   )
 }

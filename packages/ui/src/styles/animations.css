@@ -18,6 +18,13 @@
   --ease-in-out-x: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+:root {
+  --cn-duration-fast: 150ms;
+  --cn-duration-base: 200ms;
+  --cn-duration-slow: 300ms;
+  --duration-accordion: var(--cn-duration-base, 200ms);
+}
+
 /* ---------------------------------------------------------------------------
  * Overlay timing unification (X motion language).
  *
@@ -61,7 +68,8 @@
   [data-slot="accordion-content"] {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows var(--duration-accordion, 200ms) var(--ease-out-x);
+    transition: grid-template-rows var(--duration-accordion, 200ms)
+      var(--ease-out-x);
     overflow: hidden;
   }
 
@@ -90,7 +98,8 @@
 
   .cn-accordion-trigger[data-panel-open] .cn-accordion-trigger-icon,
   .cn-accordion-item[data-open] .cn-accordion-trigger-icon,
-  [data-slot="accordion-trigger"][data-panel-open] [data-slot="accordion-trigger-icon"],
+  [data-slot="accordion-trigger"][data-panel-open]
+    [data-slot="accordion-trigger-icon"],
   .cn-accordion-item[data-open] [data-slot="accordion-trigger-icon"] {
     rotate: 180deg;
   }
@@ -100,7 +109,8 @@
   [data-slot="collapsible-content"] {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows var(--duration-accordion, 200ms) var(--ease-out-x);
+    transition: grid-template-rows var(--duration-accordion, 200ms)
+      var(--ease-out-x);
     overflow: hidden;
   }
 
@@ -126,7 +136,8 @@
   .cn-trace-collapsible-content {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows var(--duration-accordion, 200ms) var(--ease-out-x);
+    transition: grid-template-rows var(--duration-accordion, 200ms)
+      var(--ease-out-x);
     overflow: hidden;
   }
 
