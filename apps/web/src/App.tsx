@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react"
 import { HashRouter, Route, Routes, useLocation } from "react-router-dom"
 import { Toaster } from "@trikern/ui/components/toast"
+import { ComponentsSidebar } from "@/components/components-sidebar"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 
