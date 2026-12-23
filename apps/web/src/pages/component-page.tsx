@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react"
+import { lazy, Suspense } from "react"
 import { Link, useParams } from "react-router-dom"
 import { ArrowLeft, ChevronRight, ExternalLink } from "lucide-react"
 import { Badge } from "@trikern/ui/components/badge"
@@ -19,47 +19,9 @@ const ComponentShowcase = lazy(() =>
   }))
 )
 
-const componentSections = [
-  { id: "preview", label: "Пример" },
-  { id: "install", label: "Установка" },
-  { id: "usage", label: "Импорт" },
-  { id: "api", label: "Экспорты" },
-]
-
 export function ComponentPage() {
   const { slug } = useParams()
   const component = getComponent(slug)
-  const [activeSectionState, setActiveSectionState] = useState({
-    slug,
-    id: "preview",
-  })
-  const activeSection =
-    activeSectionState.slug === slug ? activeSectionState.id : "preview"
-
-  useEffect(() => {
-    const article = document.getElementById("component-page-content")
-    const headings = article?.querySelectorAll<HTMLElement>("h2[id], h3[id]")
-    if (!headings?.length || !("IntersectionObserver" in window)) return
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const activeHeading = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (first, second) =>
-              first.boundingClientRect.top - second.boundingClientRect.top
-          )[0]
-
-        if (activeHeading) {
-          setActiveSectionState({ slug, id: activeHeading.target.id })
-        }
-      },
-      { rootMargin: "-80px 0px -70% 0px" }
-    )
-
-    headings.forEach((heading) => observer.observe(heading))
-    return () => observer.disconnect()
-  }, [slug])
 
   if (!component) {
     return (
@@ -104,10 +66,7 @@ export function ComponentPage() {
       </div>
 
       <div className="grid min-w-0 gap-10 xl:grid-cols-[minmax(0,1fr)_220px] xl:gap-14">
-        <article
-          id="component-page-content"
-          className="grid min-w-0 content-start gap-8 [&>*]:min-w-0"
-        >
+        <article className="grid min-w-0 content-start gap-8 [&>*]:min-w-0">
           <header className="max-w-3xl border-b pb-7">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{component.category}</Badge>
@@ -123,11 +82,8 @@ export function ComponentPage() {
             </p>
           </header>
 
-          <section>
-            <h2
-              id="preview"
-              className="mb-3 scroll-mt-24 text-xl font-semibold tracking-tight"
-            >
+          <section className="scroll-mt-24" id="preview">
+            <h2 className="mb-3 text-xl font-semibold tracking-tight">
               Пример
             </h2>
             <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-xl border bg-muted/20 p-5 sm:min-h-[260px] sm:p-8">
@@ -149,13 +105,8 @@ export function ComponentPage() {
             </p>
           </section>
 
-          <section className="grid gap-3">
-            <h2
-              id="install"
-              className="scroll-mt-24 text-xl font-semibold tracking-tight"
-            >
-              Установка
-            </h2>
+          <section className="grid gap-3" id="install">
+            <h2 className="text-xl font-semibold tracking-tight">Установка</h2>
             {component.base === "guide" ? (
               <Card className="border-dashed bg-muted/20">
                 <CardHeader className="gap-2">
@@ -177,13 +128,8 @@ export function ComponentPage() {
             )}
           </section>
 
-          <section className="grid gap-3">
-            <h2
-              id="usage"
-              className="scroll-mt-24 text-xl font-semibold tracking-tight"
-            >
-              Импорт
-            </h2>
+          <section className="grid gap-3" id="usage">
+            <h2 className="text-xl font-semibold tracking-tight">Импорт</h2>
             <CodePanel code={importCode} title={`${component.slug}.tsx`} />
             <p className="text-xs leading-5 text-muted-foreground">
               Используйте только нужные exports. Все пропсы доступны из
@@ -191,13 +137,8 @@ export function ComponentPage() {
             </p>
           </section>
 
-          <section className="grid gap-4">
-            <h2
-              id="api"
-              className="scroll-mt-24 text-xl font-semibold tracking-tight"
-            >
-              Экспорты
-            </h2>
+          <section className="grid gap-4" id="api">
+            <h2 className="text-xl font-semibold tracking-tight">Экспорты</h2>
             <div className="overflow-hidden rounded-xl border bg-card">
               {component.exports.map((name, exportIndex) => (
                 <div
@@ -266,30 +207,26 @@ export function ComponentPage() {
             <p className="mb-2 text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
               На странице
             </p>
-            {componentSections.map((item) => {
-              const isActive = activeSection === item.id
-
-              return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
-                  aria-current={isActive ? "location" : undefined}
-                  onClick={(event) => {
-                    event.preventDefault()
-                    document
-                      .getElementById(item.id)
-                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
-                  }}
-                  className={`rounded-md px-2 py-1.5 text-xs transition-colors ${
-                    isActive
-                      ? "bg-muted font-medium text-foreground"
-                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              )
-            })}
+            {[
+              { id: "preview", label: "Пример" },
+              { id: "install", label: "Установка" },
+              { id: "usage", label: "Импорт" },
+              { id: "api", label: "Экспорты" },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(event) => {
+                  event.preventDefault()
+                  document
+                    .getElementById(item.id)
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }}
+                className="rounded-md px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {item.label}
+              </a>
+            ))}
             <Separator className="my-3" />
             <Link
               to="/components"

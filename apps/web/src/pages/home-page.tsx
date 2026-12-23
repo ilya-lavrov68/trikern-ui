@@ -41,7 +41,7 @@ export function HomePage() {
           </div>
 
           <div className="min-w-0 lg:ml-auto lg:w-full lg:max-w-xl">
-            <div className="cn-glass min-w-0 rounded-3xl p-3 sm:p-5">
+            <div className="site-glass min-w-0 rounded-3xl p-3 sm:p-5">
               <Card className="min-w-0">
                 <CardHeader className="grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <CardTitle className="min-w-0 text-base">
