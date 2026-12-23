@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
-import { ChevronDown, Menu } from "lucide-react"
+import { ChevronDown, Menu, Search } from "lucide-react"
 import { Button } from "@trikern/ui/components/button"
 import {
   Collapsible,
@@ -25,11 +25,13 @@ import {
 type SidebarNavigationProps = {
   className?: string
   onNavigate?: () => void
+  onOpenSearch?: () => void
 }
 
 function ComponentsSidebarNavigation({
   className,
   onNavigate,
+  onOpenSearch,
 }: SidebarNavigationProps) {
   const { pathname } = useLocation()
   const activeCategory = components.find(
@@ -45,6 +47,21 @@ function ComponentsSidebarNavigation({
       className={cn("grid content-start gap-6", className)}
     >
       <div className="grid gap-1">
+        {onOpenSearch && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onOpenSearch}
+            className="mb-2 w-full justify-start gap-2 rounded-lg border-border bg-background px-3 text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <Search aria-hidden="true" className="size-4" />
+            <span className="flex-1 text-left">Поиск компонентов</span>
+            <kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-[10px] text-muted-foreground">
+              ⌘K
+            </kbd>
+          </Button>
+        )}
         <NavLink
           to="/components"
           end
@@ -120,9 +137,16 @@ function ComponentsSidebarNavigation({
 }
 
 /** Desktop docs navigation, pinned below the shared site header. */
-export function ComponentsSidebar({ className }: { className?: string }) {
+export function ComponentsSidebar({
+  className,
+  onOpenSearch,
+}: {
+  className?: string
+  onOpenSearch?: () => void
+}) {
   return (
     <ComponentsSidebarNavigation
+      onOpenSearch={onOpenSearch}
       className={cn(
         "demo-scrollbar sticky top-14 hidden max-h-[calc(100dvh-3.5rem)] overflow-y-auto overscroll-contain border-r px-4 py-6 lg:block",
         className
@@ -132,7 +156,11 @@ export function ComponentsSidebar({ className }: { className?: string }) {
 }
 
 /** Mobile counterpart for component docs, opened from the site header. */
-export function ComponentsSidebarMobile() {
+export function ComponentsSidebarMobile({
+  onOpenSearch,
+}: {
+  onOpenSearch: () => void
+}) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -163,6 +191,7 @@ export function ComponentsSidebarMobile() {
         </SheetHeader>
         <ComponentsSidebarNavigation
           onNavigate={() => setOpen(false)}
+          onOpenSearch={onOpenSearch}
           className="demo-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4"
         />
       </SheetContent>
