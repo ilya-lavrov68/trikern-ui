@@ -29,11 +29,14 @@ const componentSections = [
 export function ComponentPage() {
   const { slug } = useParams()
   const component = getComponent(slug)
-  const [activeSection, setActiveSection] = useState("preview")
+  const [activeSectionState, setActiveSectionState] = useState({
+    slug,
+    id: "preview",
+  })
+  const activeSection =
+    activeSectionState.slug === slug ? activeSectionState.id : "preview"
 
   useEffect(() => {
-    setActiveSection("preview")
-
     const article = document.getElementById("component-page-content")
     const headings = article?.querySelectorAll<HTMLElement>("h2[id], h3[id]")
     if (!headings?.length || !("IntersectionObserver" in window)) return
@@ -47,7 +50,9 @@ export function ComponentPage() {
               first.boundingClientRect.top - second.boundingClientRect.top
           )[0]
 
-        if (activeHeading) setActiveSection(activeHeading.target.id)
+        if (activeHeading) {
+          setActiveSectionState({ slug, id: activeHeading.target.id })
+        }
       },
       { rootMargin: "-80px 0px -70% 0px" }
     )

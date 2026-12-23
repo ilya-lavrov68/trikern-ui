@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
 import { ChevronDown, Menu } from "lucide-react"
 import { Button } from "@trikern/ui/components/button"
@@ -35,19 +35,9 @@ function ComponentsSidebarNavigation({
   const activeCategory = components.find(
     (component) => pathname === `/components/${component.slug}`
   )?.category
-  const [openCategories, setOpenCategories] = useState<Set<ComponentCategory>>(
-    () => (activeCategory ? new Set([activeCategory]) : new Set())
-  )
-
-  useEffect(() => {
-    if (!activeCategory) return
-
-    setOpenCategories((current) =>
-      current.has(activeCategory)
-        ? current
-        : new Set(current).add(activeCategory)
-    )
-  }, [activeCategory])
+  const [openOverrides, setOpenOverrides] = useState<
+    Map<ComponentCategory, boolean>
+  >(() => new Map())
 
   return (
     <nav
@@ -78,19 +68,17 @@ function ComponentsSidebarNavigation({
         )
         if (items.length === 0) return null
 
-        const isOpen = openCategories.has(category)
+        const isOpen =
+          openOverrides.get(category) ?? activeCategory === category
 
         return (
           <Collapsible
             key={category}
             open={isOpen}
             onOpenChange={(open) =>
-              setOpenCategories((current) => {
-                const next = new Set(current)
-                if (open) next.add(category)
-                else next.delete(category)
-                return next
-              })
+              setOpenOverrides((current) =>
+                new Map(current).set(category, open)
+              )
             }
             className="min-w-0"
           >
