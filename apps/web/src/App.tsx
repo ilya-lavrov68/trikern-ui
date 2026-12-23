@@ -1,7 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react"
+import { lazy, Suspense, useEffect } from "react"
 import { HashRouter, Route, Routes, useLocation } from "react-router-dom"
 import { Toaster } from "@trikern/ui/components/toast"
-import { ComponentsSidebar } from "@/components/components-sidebar"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 
@@ -39,11 +38,6 @@ const ThemesPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import("@/pages/not-found-page").then((module) => ({
     default: module.NotFoundPage,
-  }))
-)
-const SiteSearchDialog = lazy(() =>
-  import("@/components/site-search-dialog").then((module) => ({
-    default: module.SiteSearchDialog,
   }))
 )
 
@@ -85,61 +79,30 @@ function PageLoading() {
   )
 }
 
-function RouteContent({ onOpenSearch }: { onOpenSearch: () => void }) {
+function RouteContent() {
   const { pathname } = useLocation()
-  const isComponentDetail = /^\/components\/[^/]+/.test(pathname)
 
   return (
     <div key={pathname}>
-      {isComponentDetail ? (
-        /* shadcn-style docs layout: fixed left sidebar + content + TOC */
-        <div className="mx-auto flex w-full max-w-[90rem] min-w-0">
-          <aside className="w-64 shrink-0">
-            <ComponentsSidebar onOpenSearch={onOpenSearch} />
-          </aside>
-          <div className="min-w-0 flex-1">
-            <Suspense fallback={<PageLoading />}>
-              <Routes>
-                <Route path="/" element={<HomePage />} />
-                <Route path="/docs" element={<DocsPage />} />
-                <Route path="/docs/:slug" element={<DocsPage />} />
-                <Route path="/installation" element={<DocsPage />} />
-                <Route path="/components" element={<ComponentsPage />} />
-                <Route path="/components/:slug" element={<ComponentPage />} />
-                <Route path="/blocks" element={<BlocksPage />} />
-                <Route path="/charts" element={<ChartsPage />} />
-                <Route path="/themes" element={<ThemesPage />} />
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </div>
-        </div>
-      ) : (
-        <Suspense fallback={<PageLoading />}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/docs" element={<DocsPage />} />
-            <Route path="/docs/:slug" element={<DocsPage />} />
-            <Route path="/installation" element={<DocsPage />} />
-            <Route path="/components" element={<ComponentsPage />} />
-            <Route path="/components/:slug" element={<ComponentPage />} />
-            <Route path="/blocks" element={<BlocksPage />} />
-            <Route path="/charts" element={<ChartsPage />} />
-            <Route path="/themes" element={<ThemesPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
-      )}
+      <Suspense fallback={<PageLoading />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/docs" element={<DocsPage />} />
+          <Route path="/docs/:slug" element={<DocsPage />} />
+          <Route path="/installation" element={<DocsPage />} />
+          <Route path="/components" element={<ComponentsPage />} />
+          <Route path="/components/:slug" element={<ComponentPage />} />
+          <Route path="/blocks" element={<BlocksPage />} />
+          <Route path="/charts" element={<ChartsPage />} />
+          <Route path="/themes" element={<ThemesPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
     </div>
   )
 }
 
 export function App() {
-  const [searchOpen, setSearchOpen] = useState(false)
-  const openSearch = useCallback(() => setSearchOpen(true), [])
-  const toggleSearch = useCallback(() => setSearchOpen((open) => !open), [])
-  const closeSearch = useCallback(() => setSearchOpen(false), [])
-
   return (
     <HashRouter>
       <div className="style-maia site-shell">
@@ -151,17 +114,12 @@ export function App() {
           Перейти к содержимому
         </button>
         <RouteEffects />
-        <SiteHeader onOpenSearch={openSearch} onToggleSearch={toggleSearch} />
+        <SiteHeader />
         <main id="main-content" className="flex-1 outline-none" tabIndex={-1}>
-          <RouteContent onOpenSearch={openSearch} />
+          <RouteContent />
         </main>
         <SiteFooter />
         <Toaster />
-        {searchOpen && (
-          <Suspense fallback={null}>
-            <SiteSearchDialog onClose={closeSearch} />
-          </Suspense>
-        )}
       </div>
     </HashRouter>
   )
