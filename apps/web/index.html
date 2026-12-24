@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="dark">
   <head>
     <meta charset="UTF-8" />
     <link
@@ -8,7 +8,42 @@
       href="%BASE_URL%logos/LogotypeTrikernUI.svg"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#000000" />
+    <script>
+      ;(() => {
+        try {
+          const storedTheme = localStorage.getItem("trikern-ui-theme")
+          const prefersDark = window.matchMedia(
+            "(prefers-color-scheme: dark)"
+          ).matches
+          const resolvedTheme =
+            storedTheme === "light" || storedTheme === "dark"
+              ? storedTheme
+              : storedTheme === "system"
+                ? prefersDark
+                  ? "dark"
+                  : "light"
+                : "dark"
+
+          document.documentElement.classList.toggle(
+            "dark",
+            resolvedTheme === "dark"
+          )
+          document.documentElement.classList.toggle(
+            "light",
+            resolvedTheme === "light"
+          )
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute(
+              "content",
+              resolvedTheme === "dark" ? "#000000" : "#ffffff"
+            )
+        } catch {
+          document.documentElement.classList.add("dark")
+        }
+      })()
+    </script>
     <meta
       name="description"
       content="Trikern UI — библиотека React-компонентов на базе Base UI в стиле shadcn/ui."

@@ -17,10 +17,6 @@ export function CodePanel({
     >
       <div className="flex min-h-11 items-center justify-between gap-3 border-b px-3.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span
-            aria-hidden="true"
-            className="size-2 rounded-full bg-primary/75"
-          />
           <span className="truncate font-mono text-xs text-muted-foreground">
             {title}
           </span>

@@ -111,6 +111,12 @@ export function ThemeProvider({
 
       root.classList.remove("light", "dark")
       root.classList.add(resolvedTheme)
+      document
+        .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+        ?.setAttribute(
+          "content",
+          resolvedTheme === "dark" ? "#000000" : "#ffffff"
+        )
 
       if (restoreTransitions) {
         restoreTransitions()

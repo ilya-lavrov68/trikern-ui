@@ -1,6 +1,8 @@
-import { lazy, Suspense, useEffect } from "react"
+import { lazy, Suspense, useCallback, useEffect, useState } from "react"
 import { HashRouter, Route, Routes, useLocation } from "react-router-dom"
 import { Toaster } from "@trikern/ui/components/toast"
+import { ComponentsSidebar } from "@/components/components-sidebar"
+import { DocsSidebar } from "@/components/docs-sidebar"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 
@@ -20,24 +22,19 @@ const ComponentPage = lazy(() =>
     default: module.ComponentPage,
   }))
 )
-const BlocksPage = lazy(() =>
-  import("@/pages/blocks-page").then((module) => ({
-    default: module.BlocksPage,
-  }))
-)
 const ChartsPage = lazy(() =>
   import("@/pages/charts-page").then((module) => ({
     default: module.ChartsPage,
   }))
 )
-const ThemesPage = lazy(() =>
-  import("@/pages/themes-page").then((module) => ({
-    default: module.ThemesPage,
-  }))
-)
 const NotFoundPage = lazy(() =>
   import("@/pages/not-found-page").then((module) => ({
     default: module.NotFoundPage,
+  }))
+)
+const SiteSearchDialog = lazy(() =>
+  import("@/components/site-search-dialog").then((module) => ({
+    default: module.SiteSearchDialog,
   }))
 )
 
@@ -51,9 +48,7 @@ function RouteEffects() {
       "/docs": "Документация",
       "/installation": "Установка",
       "/components": "Компоненты",
-      "/blocks": "Blocks",
       "/charts": "Charts",
-      "/themes": "Темы",
     }
     const page =
       sections[pathname] ??
@@ -62,7 +57,7 @@ function RouteEffects() {
         : pathname.startsWith("/docs/")
           ? "Документация"
           : "Страница не найдена")
-    document.title = `${page} · Trikern UI`
+    document.title = `${page} — Trikern UI`
   }, [pathname])
 
   return null
@@ -79,30 +74,58 @@ function PageLoading() {
   )
 }
 
-function RouteContent() {
+function RouteContent({ onOpenSearch }: { onOpenSearch: () => void }) {
   const { pathname } = useLocation()
+  const isDocsSection =
+    pathname === "/docs" ||
+    pathname.startsWith("/docs/") ||
+    pathname === "/installation"
+  const isComponentsSection =
+    pathname === "/components" || pathname.startsWith("/components/")
+  const hasSectionSidebar = isDocsSection || isComponentsSection
+
+  const routes = (
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/docs" element={<DocsPage />} />
+      <Route path="/docs/:slug" element={<DocsPage />} />
+      <Route path="/installation" element={<DocsPage />} />
+      <Route path="/components" element={<ComponentsPage />} />
+      <Route path="/components/:slug" element={<ComponentPage />} />
+      <Route path="/charts" element={<ChartsPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  )
+
+  const page = <Suspense fallback={<PageLoading />}>{routes}</Suspense>
+
+  if (!hasSectionSidebar) {
+    return <div key={pathname}>{page}</div>
+  }
 
   return (
-    <div key={pathname}>
-      <Suspense fallback={<PageLoading />}>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/docs" element={<DocsPage />} />
-          <Route path="/docs/:slug" element={<DocsPage />} />
-          <Route path="/installation" element={<DocsPage />} />
-          <Route path="/components" element={<ComponentsPage />} />
-          <Route path="/components/:slug" element={<ComponentPage />} />
-          <Route path="/blocks" element={<BlocksPage />} />
-          <Route path="/charts" element={<ChartsPage />} />
-          <Route path="/themes" element={<ThemesPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
+    <div key={pathname} className="mx-auto flex w-full max-w-[90rem] min-w-0">
+      <aside
+        aria-label={isDocsSection ? "Разделы документации" : "Компоненты"}
+        className="hidden w-64 shrink-0 lg:block"
+      >
+        {isDocsSection ? (
+          <DocsSidebar onOpenSearch={onOpenSearch} />
+        ) : (
+          <ComponentsSidebar onOpenSearch={onOpenSearch} />
+        )}
+      </aside>
+      <div className="min-w-0 flex-1">{page}</div>
     </div>
   )
 }
 
 export function App() {
+  const [searchOpen, setSearchOpen] = useState(false)
+  const openSearch = useCallback(() => setSearchOpen(true), [])
+  const toggleSearch = useCallback(() => setSearchOpen((open) => !open), [])
+  const closeSearch = useCallback(() => setSearchOpen(false), [])
+
   return (
     <HashRouter>
       <div className="style-maia site-shell">
@@ -114,12 +137,17 @@ export function App() {
           Перейти к содержимому
         </button>
         <RouteEffects />
-        <SiteHeader />
+        <SiteHeader onOpenSearch={openSearch} onToggleSearch={toggleSearch} />
         <main id="main-content" className="flex-1 outline-none" tabIndex={-1}>
-          <RouteContent />
+          <RouteContent onOpenSearch={openSearch} />
         </main>
         <SiteFooter />
         <Toaster />
+        {searchOpen && (
+          <Suspense fallback={null}>
+            <SiteSearchDialog onClose={closeSearch} />
+          </Suspense>
+        )}
       </div>
     </HashRouter>
   )

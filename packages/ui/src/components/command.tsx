@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "./dialog"
-import { InputGroup, InputGroupAddon } from "./input-group"
 import { IconPlaceholder } from "./icon-placeholder"
 
 function Command({
@@ -46,10 +45,6 @@ function CommandDialog({
 }) {
   return (
     <Dialog {...props}>
-      <DialogHeader className="sr-only">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
       <DialogContent
         className={cn(
           "cn-command-dialog top-1/3 translate-y-0 overflow-hidden p-0",
@@ -57,6 +52,10 @@ function CommandDialog({
         )}
         showCloseButton={showCloseButton}
       >
+        <DialogHeader className="sr-only">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
         {children}
       </DialogContent>
     </Dialog>
@@ -68,23 +67,22 @@ function CommandInput({
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
   return (
-    <div data-slot="command-input-wrapper" className="cn-command-input-wrapper">
-      <InputGroup className="cn-command-input-group">
-        <CommandPrimitive.Input
-          data-slot="command-input"
-          className={cn(
-            "cn-command-input outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
-            className
-          )}
-          {...props}
-        />
-        <InputGroupAddon>
-          <IconPlaceholder
-            lucide="SearchIcon"
-            className="cn-command-input-icon"
-          />
-        </InputGroupAddon>
-      </InputGroup>
+    <div
+      data-slot="command-input-wrapper"
+      className="cn-command-input-wrapper flex h-12 min-w-0 items-center gap-3"
+    >
+      <IconPlaceholder
+        lucide="SearchIcon"
+        className="cn-command-input-icon size-4 shrink-0"
+      />
+      <CommandPrimitive.Input
+        data-slot="command-input"
+        className={cn(
+          "cn-command-input h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+          className
+        )}
+        {...props}
+      />
     </div>
   )
 }
@@ -146,7 +144,6 @@ function CommandSeparator({
 
 function CommandItem({
   className,
-  children,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Item>) {
   return (
@@ -157,13 +154,7 @@ function CommandItem({
         className
       )}
       {...props}
-    >
-      {children}
-      <IconPlaceholder
-        lucide="CheckIcon"
-        className="cn-command-item-indicator ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100"
-      />
-    </CommandPrimitive.Item>
+    />
   )
 }
 

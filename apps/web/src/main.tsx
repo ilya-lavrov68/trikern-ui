@@ -9,7 +9,7 @@ import { ThemeProvider } from "@/components/theme-provider.tsx"
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider storageKey="trikern-ui-theme">
+    <ThemeProvider defaultTheme="dark" storageKey="trikern-ui-theme">
       <App />
     </ThemeProvider>
   </StrictMode>

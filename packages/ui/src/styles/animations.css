@@ -1,0 +1,173 @@
+/* ---------------------------------------------------------------------------
+ * Maia animations — X/Twitter motion language on top of Base UI.
+ *
+ * Base UI uses `data-starting-style` / `data-ending-style` (not Radix's
+ * `data-state`), so enter/exit states are driven by those attributes plus
+ * `@starting-style` for CSS-transition-based reveals (accordion, collapsible).
+ *
+ * Timings (X design language):
+ *   --cn-duration-fast    150ms  — micro feedback (press, hover)
+ *   --cn-duration-base    200ms  — panels, popovers, dialogs
+ *   --cn-duration-slow    300ms  — sheets, large surfaces
+ *   --cn-ease-out-x       cubic-bezier(0.22, 1, 0.36, 1) — decisive deceleration
+ *   --cn-ease-in-out-x    cubic-bezier(0.4, 0, 0.2, 1)   — symmetric moves
+ * ------------------------------------------------------------------------- */
+
+@theme inline {
+  --ease-out-x: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-x: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+:root {
+  --cn-duration-fast: 150ms;
+  --cn-duration-base: 200ms;
+  --cn-duration-slow: 300ms;
+  --duration-accordion: var(--cn-duration-base, 200ms);
+}
+
+/* ---------------------------------------------------------------------------
+ * Overlay timing unification (X motion language).
+ *
+ * The theme stylesheet uses tw-animate-css keyframe animations with the
+ * default `duration-100` on every floating surface (dialog, popover, menu,
+ * tooltip, sheet, …). X/Twitter motion is decisive but not abrupt:
+ *   enter 200ms / exit 150ms with the X deceleration curve.
+ * We override the animation duration/easing via the CSS variables that
+ * tw-animate-css consumes (`--tw-animation-duration` / `--tw-ease`), so the
+ * per-component classes keep working and stay overridable by users.
+ * ------------------------------------------------------------------------- */
+.style-maia {
+  /* Dialogs, alert dialogs, sheets, drawers, popovers, menus, tooltips… */
+  [data-slot$="-overlay"],
+  [data-slot$="-content"],
+  [data-slot="combobox-popup"],
+  [data-slot="combobox-list"],
+  [data-slot="popover-content"],
+  [data-slot="tooltip-content"] {
+    --tw-animation-duration: var(--cn-duration-base, 200ms);
+    --tw-ease: var(--ease-out-x);
+  }
+
+  /* Exits are snappier than enters — classic X pattern. */
+  [data-slot$="-overlay"][data-closed],
+  [data-slot$="-overlay"][data-exiting],
+  [data-slot$="-content"][data-closed],
+  [data-slot$="-content"][data-exiting] {
+    --tw-animation-duration: var(--cn-duration-fast, 150ms);
+  }
+}
+
+.style-maia {
+  /* MARK: Accordion — smooth BOTH open and close.
+   * Bug fixed: previously the panel jumped to open instantly because the
+   * animation classes (`animate-accordion-down`) referenced keyframes that
+   * never existed in this stylesheet, and Base UI toggles `data-open`, not
+   * `data-state`. Now we transition grid-template-rows with @starting-style
+   * so the first paint of the open state starts from 0fr. */
+  .cn-accordion-content,
+  [data-slot="accordion-content"] {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-accordion, 200ms)
+      var(--ease-out-x);
+    overflow: hidden;
+  }
+
+  .cn-accordion-content[data-open],
+  [data-slot="accordion-content"][data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  @starting-style {
+    .cn-accordion-content[data-open],
+    [data-slot="accordion-content"][data-open] {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  .cn-accordion-content > *,
+  [data-slot="accordion-content"] > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .cn-accordion-trigger-icon,
+  [data-slot="accordion-trigger-icon"] {
+    transition: rotate var(--duration-accordion, 200ms) var(--ease-out-x);
+  }
+
+  .cn-accordion-trigger[data-panel-open] .cn-accordion-trigger-icon,
+  .cn-accordion-item[data-open] .cn-accordion-trigger-icon,
+  [data-slot="accordion-trigger"][data-panel-open]
+    [data-slot="accordion-trigger-icon"],
+  .cn-accordion-item[data-open] [data-slot="accordion-trigger-icon"] {
+    rotate: 180deg;
+  }
+
+  /* MARK: Collapsible — same technique as accordion */
+  .cn-collapsible-content,
+  [data-slot="collapsible-content"] {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-accordion, 200ms)
+      var(--ease-out-x);
+    overflow: hidden;
+  }
+
+  .cn-collapsible-content[data-open],
+  [data-slot="collapsible-content"][data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  @starting-style {
+    .cn-collapsible-content[data-open],
+    [data-slot="collapsible-content"][data-open] {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  .cn-collapsible-content > *,
+  [data-slot="collapsible-content"] > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* MARK: Trace collapsible (Maia-specific) */
+  .cn-trace-collapsible-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--duration-accordion, 200ms)
+      var(--ease-out-x);
+    overflow: hidden;
+  }
+
+  .cn-trace-collapsible-content[data-open] {
+    grid-template-rows: 1fr;
+  }
+
+  @starting-style {
+    .cn-trace-collapsible-content[data-open] {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  .cn-trace-collapsible-content > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+/* Base UI portals are rendered beside the app root, not inside .style-maia. */
+@media (prefers-reduced-motion: reduce) {
+  :where(.style-maia, [data-base-ui-portal]),
+  :where(.style-maia, [data-base-ui-portal]) *,
+  :where(.style-maia, [data-base-ui-portal]) *::before,
+  :where(.style-maia, [data-base-ui-portal]) *::after {
+    animation-delay: 0ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

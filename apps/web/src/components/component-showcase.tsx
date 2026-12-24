@@ -130,6 +130,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -240,8 +241,8 @@ import {
   QuestionnaireChoices,
   QuestionnaireDescription,
   QuestionnaireItem,
-  QuestionnaireNext,
   QuestionnaireProgress,
+  QuestionnaireSubmit,
   QuestionnaireTitle,
 } from "@trikern/ui/components/questionnaire"
 import { RadioGroup, RadioGroupItem } from "@trikern/ui/components/radio-group"
@@ -413,7 +414,10 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>Отмена</AlertDialogCancel>
-              <AlertDialogAction onClick={() => setNotice("Проект удалён")}>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={() => setNotice("Проект удалён")}
+              >
                 Удалить
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -706,6 +710,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             />
           </div>
           <CommandList className="max-h-52 p-2">
+            <CommandEmpty>Команды не найдены.</CommandEmpty>
             <CommandGroup heading="Предложения">
               <CommandItem value="Создать проект">
                 <Plus className="size-4" />
@@ -721,9 +726,6 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               </CommandItem>
             </CommandGroup>
           </CommandList>
-          <CommandEmpty className="py-6 text-center text-sm text-muted-foreground">
-            Команды не найдены.
-          </CommandEmpty>
         </Command>
       )
     case "context-menu":
@@ -762,8 +764,8 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               </DialogDescription>
             </DialogHeader>
             <Field>
-              <FieldLabel>Название</FieldLabel>
-              <Input defaultValue="Trikern UI" />
+              <FieldLabel htmlFor="dialog-project-name">Название</FieldLabel>
+              <Input id="dialog-project-name" defaultValue="Trikern UI" />
             </Field>
             <DialogFooter>
               <DialogClose render={<Button variant="outline" />}>
@@ -789,8 +791,10 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             </DrawerHeader>
             <div className="px-4">
               <Field>
-                <FieldLabel>Отображаемое имя</FieldLabel>
-                <Input defaultValue="Илья Лавров" />
+                <FieldLabel htmlFor="drawer-display-name">
+                  Отображаемое имя
+                </FieldLabel>
+                <Input id="drawer-display-name" defaultValue="Илья Лавров" />
               </Field>
             </div>
             <DrawerFooter>
@@ -809,15 +813,17 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             Действия <MoreHorizontal className="ml-2 size-4" />
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuLabel>Проект</DropdownMenuLabel>
-            <DropdownMenuItem>
-              <File className="size-4" />
-              Открыть
-            </DropdownMenuItem>
-            <DropdownMenuItem>
-              <Copy className="size-4" />
-              Дублировать
-            </DropdownMenuItem>
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Проект</DropdownMenuLabel>
+              <DropdownMenuItem>
+                <File className="size-4" />
+                Открыть
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <Copy className="size-4" />
+                Дублировать
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive">Удалить</DropdownMenuItem>
           </DropdownMenuContent>
@@ -846,8 +852,9 @@ export function ComponentShowcase({ slug }: { slug: string }) {
     case "field":
       return (
         <Field className="w-full max-w-sm">
-          <FieldLabel>Email</FieldLabel>
+          <FieldLabel htmlFor="field-email">Email</FieldLabel>
           <Input
+            id="field-email"
             type="email"
             placeholder="name@example.com"
             defaultValue="user@"
@@ -867,12 +874,17 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           }}
         >
           <Field>
-            <FieldLabel>Имя</FieldLabel>
-            <Input required placeholder="Анна Иванова" />
+            <FieldLabel htmlFor="form-name">Имя</FieldLabel>
+            <Input id="form-name" required placeholder="Анна Иванова" />
           </Field>
           <Field>
-            <FieldLabel>Электронная почта</FieldLabel>
-            <Input required type="email" placeholder="anna@example.com" />
+            <FieldLabel htmlFor="form-email">Электронная почта</FieldLabel>
+            <Input
+              id="form-email"
+              required
+              type="email"
+              placeholder="anna@example.com"
+            />
             <FieldDescription>
               Мы используем адрес только для связи.
             </FieldDescription>
@@ -917,8 +929,8 @@ export function ComponentShowcase({ slug }: { slug: string }) {
     case "input":
       return (
         <Field className="w-full max-w-sm">
-          <FieldLabel>Название проекта</FieldLabel>
-          <Input placeholder="Например, dashboard" />
+          <FieldLabel htmlFor="project-name">Название проекта</FieldLabel>
+          <Input id="project-name" placeholder="Например, dashboard" />
           <FieldDescription>
             Используйте короткое уникальное имя.
           </FieldDescription>
@@ -981,7 +993,9 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           </ItemMedia>
           <ItemContent>
             <ItemTitle>Design tokens.md</ItemTitle>
-            <ItemDescription>Изменён 12 минут назад · 4,2 КБ</ItemDescription>
+            <ItemDescription>
+              Изменён 12 минут назад, размер 4,2 КБ
+            </ItemDescription>
           </ItemContent>
           <ItemMedia variant="default">
             <Button
@@ -1221,10 +1235,12 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             withHandle
           />
           <ResizablePanel defaultSize={62} minSize={30}>
-            <div className="h-full p-4">
+            <div className="h-full min-w-0 p-4">
               <p className="text-sm font-medium">button.tsx</p>
-              <pre className="mt-3 overflow-hidden text-xs text-muted-foreground">
-                export function Button()&#123;\n return &lt;button /&gt;\n&#125;
+              <pre className="mt-3 max-w-full overflow-x-auto text-xs whitespace-pre text-muted-foreground">
+                {`export function Button() {
+  return <button />
+}`}
               </pre>
             </div>
           </ResizablePanel>
@@ -1312,12 +1328,12 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             </SheetHeader>
             <div className="grid gap-4 px-4">
               <Field>
-                <FieldLabel>Имя</FieldLabel>
-                <Input defaultValue="Анна Иванова" />
+                <FieldLabel htmlFor="sheet-name">Имя</FieldLabel>
+                <Input id="sheet-name" defaultValue="Анна Иванова" />
               </Field>
               <Field>
-                <FieldLabel>Имя пользователя</FieldLabel>
-                <Input defaultValue="@anna" />
+                <FieldLabel htmlFor="sheet-username">Имя пользователя</FieldLabel>
+                <Input id="sheet-username" defaultValue="@anna" />
               </Field>
             </div>
             <SheetFooter>
@@ -1363,7 +1379,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             <div className="flex min-w-0 flex-1 flex-col">
               <div className="flex h-12 items-center border-b px-3">
                 <SidebarTrigger />
-                <span className="ml-2 text-sm font-medium">
+                <span className="ml-2 min-w-0 truncate text-sm font-medium">
                   Рабочее пространство
                 </span>
               </div>
@@ -1519,8 +1535,8 @@ export function ComponentShowcase({ slug }: { slug: string }) {
     case "textarea":
       return (
         <Field className="w-full max-w-sm">
-          <FieldLabel>Комментарий</FieldLabel>
-          <Textarea placeholder="Напишите сообщение…" rows={4} />
+          <FieldLabel htmlFor="comment-textarea">Комментарий</FieldLabel>
+          <Textarea id="comment-textarea" placeholder="Напишите сообщение…" rows={4} />
           <FieldDescription>Максимум 500 символов.</FieldDescription>
         </Field>
       )
@@ -1605,9 +1621,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           </AttachmentMedia>
           <AttachmentContent>
             <AttachmentTitle>design-system.pdf</AttachmentTitle>
-            <AttachmentDescription>
-              PDF · 2,4 МБ · Загружен
-            </AttachmentDescription>
+            <AttachmentDescription>PDF, 2,4 МБ, загружен</AttachmentDescription>
           </AttachmentContent>
           <AttachmentAction aria-label="Действия с вложением">
             <MoreHorizontal />
@@ -1661,7 +1675,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
                       АК
                     </MessageAvatar>
                     <MessageContent>
-                      <MessageHeader>Анна · 10:41</MessageHeader>
+                      <MessageHeader>Анна, 10:41</MessageHeader>
                       <div className="w-fit rounded-2xl bg-muted px-3 py-2 text-sm">
                         Состояние прокрутки сохраняется у последнего сообщения.
                       </div>
@@ -1724,7 +1738,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             <span className="text-xs text-muted-foreground">
               Ответ можно изменить позже
             </span>
-            <QuestionnaireNext>Далее</QuestionnaireNext>
+            <QuestionnaireSubmit>Завершить</QuestionnaireSubmit>
           </QuestionnaireActions>
         </Questionnaire>
       )
@@ -1733,7 +1747,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
         <div className="grid gap-3">
           <Marker className="max-w-sm rounded-full border bg-muted/30 px-3 py-2">
             <MarkerIcon>
-              <span className="size-2 rounded-full bg-emerald-500" />
+              <BadgeCheck className="size-4" />
             </MarkerIcon>
             <MarkerContent className="text-sm">
               Проверка завершена

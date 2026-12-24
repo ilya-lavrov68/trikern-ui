@@ -29,7 +29,9 @@ import {
   ChartTooltipContent,
 } from "@trikern/ui/components/chart"
 
-const weekly = [
+type ActivityDataPoint = { label: string; desktop: number; mobile: number }
+
+const weekly: ActivityDataPoint[] = [
   { label: "Пн", desktop: 186, mobile: 90 },
   { label: "Вт", desktop: 305, mobile: 145 },
   { label: "Ср", desktop: 237, mobile: 118 },
@@ -39,7 +41,7 @@ const weekly = [
   { label: "Вс", desktop: 290, mobile: 153 },
 ]
 
-const monthly = [
+const monthly: ActivityDataPoint[] = [
   { label: "Янв", desktop: 1320, mobile: 680 },
   { label: "Фев", desktop: 1580, mobile: 710 },
   { label: "Мар", desktop: 1470, mobile: 890 },
@@ -47,6 +49,30 @@ const monthly = [
   { label: "Май", desktop: 1760, mobile: 970 },
   { label: "Июн", desktop: 2240, mobile: 1280 },
 ]
+
+function downloadActivityCsv(rows: ActivityDataPoint[], range: string) {
+  const csvRows = [
+    ["Период", "Десктоп", "Мобильные"],
+    ...rows.map(({ label, desktop, mobile }) => [label, desktop, mobile]),
+  ]
+  const csv = csvRows
+    .map((row) =>
+      row.map((value) => `"${String(value).replaceAll('"', '""')}"`).join(",")
+    )
+    .join("\r\n")
+  const blob = new Blob([`\uFEFF${csv}`], {
+    type: "text/csv;charset=utf-8",
+  })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = `trikern-ui-activity-${range === "7 дней" ? "7-days" : "6-months"}.csv`
+  link.hidden = true
+  document.body.append(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 0)
+}
 
 const traffic = [
   { channel: "Органический поиск", value: 44, color: "var(--chart-1)" },
@@ -67,24 +93,31 @@ export function ChartsPage() {
   const total = traffic.reduce((sum, item) => sum + item.value, 0)
 
   return (
-    <div className="site-container py-10 sm:py-14">
-      <header className="flex flex-col justify-between gap-6 border-b pb-8 sm:flex-row sm:items-end">
+    <div className="site-container max-w-[84rem] py-8 sm:py-10">
+      <header className="flex flex-col justify-between gap-6 border-b pb-7 sm:pb-8 lg:flex-row lg:items-end">
         <div className="max-w-3xl">
-          <p className="text-sm text-muted-foreground">Trikern UI / Данные</p>
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Trikern UI / Данные
+          </p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
             Charts
           </h1>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
+          <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
             Примеры графиков Recharts с цветами и tooltip-компонентами Trikern
             UI.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <Button
+            variant="outline"
+            size="sm"
+            aria-label="Скачать данные активности в CSV"
+            onClick={() => downloadActivityCsv(data, range)}
+          >
             <Download className="size-4" />
-            Экспорт
+            Скачать CSV
           </Button>
-          <div className="flex rounded-lg border bg-card p-1">
+          <div className="flex max-w-full rounded-lg border bg-card p-1">
             {["7 дней", "6 месяцев"].map((item) => (
               <Button
                 key={item}
@@ -127,9 +160,9 @@ export function ChartsPage() {
         ))}
       </section>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.35fr_0.65fr]">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.75fr)]">
         <Card>
-          <CardHeader className="flex-row items-start justify-between gap-4">
+          <CardHeader className="flex-row items-start justify-between gap-4 border-b pb-4">
             <div>
               <CardTitle className="flex items-center gap-2 text-base">
                 <ChartNoAxesCombined className="size-4 text-muted-foreground" />
@@ -142,7 +175,10 @@ export function ChartsPage() {
             <Badge variant="outline">{range}</Badge>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={trafficConfig} className="h-[280px] w-full">
+            <ChartContainer
+              config={trafficConfig}
+              className="h-[250px] w-full sm:h-[300px]"
+            >
               <AreaChart
                 data={data}
                 margin={{ top: 10, right: 6, bottom: 0, left: -18 }}
@@ -215,7 +251,7 @@ export function ChartsPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b pb-4">
             <CardTitle className="text-base">Источники трафика</CardTitle>
             <CardDescription>Доля от всех переходов</CardDescription>
           </CardHeader>
@@ -223,7 +259,7 @@ export function ChartsPage() {
             <div className="relative">
               <ChartContainer
                 config={trafficConfig}
-                className="mx-auto h-[205px] max-w-[320px]"
+                className="mx-auto h-[190px] max-w-[320px] sm:h-[220px]"
               >
                 <PieChart>
                   <ChartTooltip content={<ChartTooltipContent hideLabel />} />
@@ -272,12 +308,15 @@ export function ChartsPage() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b pb-4">
             <CardTitle className="text-base">Сравнение платформ</CardTitle>
             <CardDescription>Переходы по дням и устройствам</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={trafficConfig} className="h-[240px] w-full">
+            <ChartContainer
+              config={trafficConfig}
+              className="h-[220px] w-full sm:h-[250px]"
+            >
               <BarChart
                 data={data}
                 margin={{ top: 8, right: 8, bottom: 0, left: -18 }}
@@ -309,7 +348,7 @@ export function ChartsPage() {
           </CardContent>
         </Card>
         <Card>
-          <CardHeader>
+          <CardHeader className="border-b pb-4">
             <CardTitle className="text-base">Конверсия по неделям</CardTitle>
             <CardDescription>
               Доля посетителей, завершивших регистрацию
@@ -320,7 +359,7 @@ export function ChartsPage() {
               config={{
                 value: { label: "Конверсия", color: "var(--chart-3)" },
               }}
-              className="h-[240px] w-full"
+              className="h-[220px] w-full sm:h-[250px]"
             >
               <LineChart
                 data={[
@@ -365,8 +404,7 @@ export function ChartsPage() {
         </Card>
       </div>
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Графики используют CSS-токены темы — переключите оформление в шапке,
-        чтобы проверить обе палитры.
+        Графики используют CSS-токены темы и сохраняют монохромную гамму.
       </p>
     </div>
   )

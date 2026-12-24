@@ -4,7 +4,7 @@
 
 Trikern UI — монорепозиторий с React-компонентами и русскоязычным сайтом-документацией.
 
-- `apps/web/` — Vite, React 19, React Router, Tailwind CSS v4; главная, документация, каталог компонентов, Blocks, Charts и темы.
+- `apps/web/` — Vite, React 19, React Router, Tailwind CSS v4; главная, документация, каталог компонентов и Charts.
 - `packages/ui/src/components/` — исходники общих компонентов на Base UI.
 - `packages/ui/src/styles/globals.css` — CSS-слои, базовые переменные и imports; `style-maia.css` содержит Maia-компонентные стили.
 - `apps/web/src/lib/catalog.ts` — каталог, описания, категории и команды установки для сайта.
