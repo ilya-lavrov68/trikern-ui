@@ -56,6 +56,20 @@ test("the Dialog demo exposes its project name field through the label", async (
   expect(screen.getByLabelText("Название")).toBeTruthy()
 })
 
+test("the Drawer demo leaves vertical space between its fields and actions", async () => {
+  const user = userEvent.setup()
+  render(<ComponentShowcase slug="drawer" />)
+
+  await user.click(screen.getByRole("button", { name: "Открыть drawer" }))
+
+  const drawerContent = document.querySelector('[data-slot="drawer-content"]')
+  expect(drawerContent?.classList.contains("gap-4")).toBe(true)
+  expect(drawerContent?.querySelector('[data-slot="field"]')).not.toBeNull()
+  expect(
+    drawerContent?.querySelector('[data-slot="drawer-footer"]')
+  ).not.toBeNull()
+})
+
 test("the one-question Questionnaire demo exposes its submit action", () => {
   render(<ComponentShowcase slug="questionnaire" />)
 

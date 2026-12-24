@@ -30,6 +30,7 @@ test("the header keeps the three main sections and can restore system theme", as
     '[data-slot="separator"]'
   )
   expect(divider).not.toBeNull()
+  expect(divider?.style.alignSelf).toBe("center")
   expect(
     divider?.getAttribute("aria-orientation") ??
       divider?.getAttribute("data-orientation")
