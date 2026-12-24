@@ -116,46 +116,46 @@
 
 .dark {
   color-scheme: dark;
-  /* X-inspired black canvas, graphite surfaces, and neutral contrast. */
+  /* X Lights Out: black canvas, almost-black surfaces, and crisp white type. */
   --background: #000000;
-  --foreground: #e7e7e7;
-  --card: #161616;
-  --card-foreground: #e7e7e7;
-  --popover: #161616;
-  --popover-foreground: #e7e7e7;
-  --primary: #f5f5f5;
+  --foreground: #e7e9ea;
+  --card: #080808;
+  --card-foreground: #e7e9ea;
+  --popover: #080808;
+  --popover-foreground: #e7e9ea;
+  --primary: #e7e9ea;
   --primary-foreground: #000000;
-  --secondary: #202020;
-  --secondary-foreground: #e7e7e7;
-  --muted: #202020;
-  --muted-foreground: #929292;
-  --accent: #292929;
-  --accent-foreground: #e7e7e7;
+  --secondary: #0a0a0a;
+  --secondary-foreground: #e7e9ea;
+  --muted: #080808;
+  --muted-foreground: #808080;
+  --accent: #151515;
+  --accent-foreground: #e7e9ea;
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: #ffffff;
-  --border: #303030;
-  --input: #303030;
-  --ring: #a3a3a3;
-  --chart-1: #f5f5f5;
+  --border: #222222;
+  --input: #1a1a1a;
+  --ring: #8a8a8a;
+  --chart-1: #e7e9ea;
   --chart-2: #c5c5c5;
   --chart-3: #969696;
   --chart-4: #696969;
   --chart-5: #444444;
   --sidebar: #000000;
-  --sidebar-foreground: #e7e7e7;
-  --sidebar-primary: #f5f5f5;
+  --sidebar-foreground: #e7e9ea;
+  --sidebar-primary: #e7e9ea;
   --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #202020;
-  --sidebar-accent-foreground: #e7e7e7;
-  --sidebar-border: #303030;
-  --sidebar-ring: #a3a3a3;
-  --surface: #161616;
-  --surface-foreground: #777777;
-  --code: var(--surface);
-  --code-foreground: #e7e7e7;
-  --code-highlight: #202020;
+  --sidebar-accent: #080808;
+  --sidebar-accent-foreground: #e7e9ea;
+  --sidebar-border: #222222;
+  --sidebar-ring: #8a8a8a;
+  --surface: #080808;
+  --surface-foreground: #808080;
+  --code: #050505;
+  --code-foreground: #e7e9ea;
+  --code-highlight: #111111;
   --code-number: #999999;
-  --selection: #e7e7e7;
+  --selection: #e7e9ea;
   --selection-foreground: #000000;
 }
 
