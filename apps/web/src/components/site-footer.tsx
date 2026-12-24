@@ -8,7 +8,7 @@ export function SiteFooter() {
           <Link to="/" className="font-medium">
             Trikern UI
           </Link>
-          <span className="text-muted-foreground">Base UI · MIT License</span>
+          <span className="text-muted-foreground">Base UI, лицензия MIT</span>
         </div>
         <nav
           aria-label="Ссылки в подвале"

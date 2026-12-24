@@ -40,7 +40,10 @@ export function CopyButton({
       className={`inline-flex h-8 items-center gap-1.5 rounded-md border bg-background px-2.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground ${className}`}
     >
       {copied ? (
-        <CopyCheck aria-hidden="true" className="size-3.5 text-emerald-600" />
+        <CopyCheck
+          aria-hidden="true"
+          className="size-3.5 text-muted-foreground"
+        />
       ) : (
         <Copy aria-hidden="true" className="size-3.5" />
       )}

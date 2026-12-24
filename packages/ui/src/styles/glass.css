@@ -1,0 +1,125 @@
+/* ---------------------------------------------------------------------------
+ * Maia glass — shared translucent surfaces with a borderless black header.
+ *
+ * Tokens live here so the web app and installed components use the same
+ * treatment. The header deliberately does not use the regular edge token.
+ * ------------------------------------------------------------------------- */
+
+@layer base {
+  :root {
+    --glass-fill: oklch(0.995 0 0 / 72%);
+    --glass-fill-strong: oklch(0.955 0.004 264 / 82%);
+    --glass-edge: oklch(0.55 0.003 264 / 10%);
+    --glass-highlight: oklch(1 0 0 / 10%);
+    --glass-saturate: 180%;
+    --glass-blur: 16px;
+    --glass-blur-bar: 24px;
+  }
+
+  .dark {
+    --glass-fill: oklch(0.204 0 0 / 78%);
+    --glass-fill-strong: oklch(0.178 0 0 / 86%);
+    --glass-edge: oklch(0.35 0.003 264 / 45%);
+    --glass-highlight: oklch(1 0 0 / 6%);
+  }
+}
+
+@layer components {
+  .cn-glass {
+    background-color: var(--glass-fill);
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для плавающих поверхностей. */
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для плавающих поверхностей. */
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow:
+      inset 0 0 0 1px var(--glass-edge),
+      inset 0 1px 0 0 var(--glass-highlight);
+  }
+
+  /* SheetContent has an opaque component background, so the more specific
+   * selector lets opt-in mobile panels keep the shared glass surface. */
+  .cn-sheet-content.cn-glass {
+    background-color: var(--glass-fill);
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для мобильных панелей. */
+    -webkit-backdrop-filter: blur(var(--glass-blur-bar))
+      saturate(var(--glass-saturate));
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для мобильных панелей. */
+    backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
+    border-color: var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 0 var(--glass-highlight),
+      12px 0 36px rgb(0 0 0 / 18%);
+  }
+
+  .cn-sheet-overlay.cn-mobile-nav-overlay {
+    background-color: rgb(0 0 0 / 44%);
+  }
+
+  .cn-glass-bar {
+    /* Keep the requested black glass consistent in light, dark, and system themes. */
+    --background: transparent;
+    --foreground: #f5f5f5;
+    --primary: #f5f5f5;
+    --primary-foreground: #000000;
+    --secondary: rgb(255 255 255 / 12%);
+    --secondary-foreground: #ffffff;
+    --muted: rgb(255 255 255 / 12%);
+    --muted-foreground: rgb(255 255 255 / 72%);
+    --accent: rgb(255 255 255 / 12%);
+    --accent-foreground: #ffffff;
+    --border: rgb(255 255 255 / 22%);
+    --input: rgb(255 255 255 / 16%);
+    --ring: #d4d4d4;
+    color: var(--foreground);
+    background-color: rgb(0 0 0 / 78%);
+    border: 0;
+    box-shadow: none;
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для навигации над прокручиваемой страницей. */
+    -webkit-backdrop-filter: blur(var(--glass-blur-bar))
+      saturate(var(--glass-saturate));
+    /* avoid-ai-design-ignore: K3 — стекло задано брифом для навигации над прокручиваемой страницей. */
+    backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
+  }
+
+  /* Respect reduced transparency without changing the header's geometry. */
+  @media (prefers-reduced-transparency: reduce) {
+    .cn-glass,
+    .cn-glass-bar,
+    .cn-sheet-content.cn-glass,
+    .cn-sheet-overlay.cn-mobile-nav-overlay {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .cn-glass,
+    .cn-sheet-content.cn-glass {
+      background-color: var(--card);
+    }
+
+    .cn-glass-bar {
+      background-color: #000000;
+    }
+  }
+
+  @supports not (
+    /* avoid-ai-design-ignore: K3 — fallback for browsers without glass support. */
+      (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .cn-glass,
+    .cn-sheet-content.cn-glass {
+      background-color: var(--card);
+      box-shadow: none;
+    }
+
+    .cn-glass-bar {
+      background-color: #000000;
+      box-shadow: none;
+    }
+
+    .cn-sheet-overlay.cn-mobile-nav-overlay {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

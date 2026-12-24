@@ -17,11 +17,15 @@ export function NotFoundPage() {
         откройте каталог компонентов.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">
-        <Button render={<Link to="/" />}>
+        <Button nativeButton={false} render={<Link to="/" />}>
           <ArrowLeft className="size-4" />
           На главную
         </Button>
-        <Button render={<Link to="/components" />} variant="outline">
+        <Button
+          nativeButton={false}
+          render={<Link to="/components" />}
+          variant="outline"
+        >
           Каталог компонентов
         </Button>
       </div>

@@ -1,6 +1,11 @@
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Link, useSearchParams } from "react-router-dom"
-import { Search } from "lucide-react"
+import { ArrowUpRight, ChevronDown, Search } from "lucide-react"
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@trikern/ui/components/collapsible"
 import { Badge } from "@trikern/ui/components/badge"
 import { Button } from "@trikern/ui/components/button"
 import {
@@ -14,10 +19,29 @@ import {
   type ComponentCategory,
 } from "@/lib/catalog"
 
+function useCompactCatalog() {
+  const [isCompact, setIsCompact] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 640
+  )
+
+  useEffect(() => {
+    const updateViewport = () => setIsCompact(window.innerWidth < 640)
+    window.addEventListener("resize", updateViewport)
+    return () => window.removeEventListener("resize", updateViewport)
+  }, [])
+
+  return isCompact
+}
+
 export function ComponentsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState("")
+  const [openOverrides, setOpenOverrides] = useState<
+    Map<ComponentCategory, boolean>
+  >(() => new Map())
   const currentCategory = searchParams.get("category") ?? "Все компоненты"
+  const hasSearchQuery = query.trim().length > 0
+  const isCompact = useCompactCatalog()
 
   const filteredComponents = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("ru")
@@ -140,42 +164,78 @@ export function ComponentsPage() {
         </div>
       ) : (
         <div className="grid gap-8">
-          {grouped.map(({ category, items }) => (
-            <section key={category} aria-labelledby={`category-${category}`}>
-              <div className="mb-3 flex items-center justify-between border-b pb-2">
-                <h2
-                  id={`category-${category}`}
-                  className="text-lg font-semibold tracking-tight"
+          {grouped.map(({ category, items }) => {
+            const isOpen =
+              hasSearchQuery ||
+              currentCategory === category ||
+              (openOverrides.get(category) ?? !isCompact)
+
+            return (
+              <section
+                key={category}
+                aria-labelledby={`category-${category}`}
+                className="min-w-0"
+              >
+                <Collapsible
+                  open={isOpen}
+                  onOpenChange={(open) =>
+                    setOpenOverrides((current) =>
+                      new Map(current).set(category, open)
+                    )
+                  }
                 >
-                  {category}
-                </h2>
-                <span className="text-xs text-muted-foreground">
-                  {items.length}
-                </span>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((component) => (
-                  <Link
-                    key={component.slug}
-                    to={`/components/${component.slug}`}
-                    className="group flex min-h-24 flex-col justify-between gap-3 rounded-lg border p-4 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-medium tracking-tight">
-                        {component.name}
-                      </h3>
-                      {component.base === "guide" && (
-                        <Badge variant="outline">Guide</Badge>
-                      )}
+                  <div className="mb-2 flex items-center border-b">
+                    <h2
+                      id={`category-${category}`}
+                      className="min-w-0 flex-1 text-lg font-semibold tracking-tight"
+                    >
+                      <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between gap-3 text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                        <span className="truncate">{category}</span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-muted-foreground transition-transform group-data-[panel-open]:rotate-180"
+                        />
+                      </CollapsibleTrigger>
+                    </h2>
+                    <span className="pl-3 text-xs text-muted-foreground">
+                      {items.length}
+                    </span>
+                  </div>
+                  <CollapsibleContent>
+                    <div className="grid gap-0 sm:grid-cols-2 sm:gap-2 lg:grid-cols-3">
+                      {items.map((component) => (
+                        <Link
+                          key={component.slug}
+                          to={`/components/${component.slug}`}
+                          className="group flex min-h-0 flex-col justify-start gap-2 border-b px-2 py-3 transition-colors hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-32 sm:justify-between sm:gap-5 sm:rounded-lg sm:border sm:bg-card sm:p-4"
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <h3 className="font-medium tracking-tight">
+                                {component.name}
+                              </h3>
+                              <p className="mt-1.5 text-sm leading-5 text-muted-foreground">
+                                {component.description}
+                              </p>
+                            </div>
+                            <ArrowUpRight
+                              aria-hidden="true"
+                              className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                            />
+                          </div>
+                          {component.base === "guide" && (
+                            <Badge variant="outline" className="w-fit">
+                              Guide
+                            </Badge>
+                          )}
+                        </Link>
+                      ))}
                     </div>
-                    <p className="text-sm leading-5 text-muted-foreground">
-                      {component.description}
-                    </p>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          ))}
+                  </CollapsibleContent>
+                </Collapsible>
+              </section>
+            )
+          })}
         </div>
       )}
     </div>

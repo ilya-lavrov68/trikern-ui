@@ -1,12 +1,5 @@
-import {
-  Link,
-  NavLink,
-  useLocation,
-  useNavigate,
-  useParams,
-} from "react-router-dom"
+import { Link, useLocation, useParams } from "react-router-dom"
 import { ChevronRight, BookOpen, BadgeCheck, ExternalLink } from "lucide-react"
-import { Badge } from "@trikern/ui/components/badge"
 import { Button } from "@trikern/ui/components/button"
 import {
   Card,
@@ -15,11 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@trikern/ui/components/card"
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@trikern/ui/components/native-select"
-import { Separator } from "@trikern/ui/components/separator"
 import { CodePanel } from "@/components/code-panel"
 
 const pages = [
@@ -60,8 +48,39 @@ const commands = {
   installation: `pnpm dlx shadcn@latest add button input field --base base\n\n# Для примеров с Lucide\npnpm add lucide-react`,
   // avoid-ai-design-ignore: K1 — the example retains shadcn’s default zinc base.
   migration: `// components.json\n{\n  "style": "base-maia",\n  "rsc": false,\n  "tsx": true,\n  "tailwind": {\n    "config": "",\n    "css": "src/app.css",\n    "baseColor": "zinc",\n    "cssVariables": true\n  },\n  "iconLibrary": "lucide",\n  "aliases": {\n    "components": "@/components",\n    "utils": "@/lib/utils",\n    "ui": "@/components/ui"\n  }\n}`,
-  // avoid-ai-design-ignore: K1, K8 — the snippet mirrors the upstream Maia tokens.
-  theming: `@import "tailwindcss";\n@import "tw-animate-css";\n@import "shadcn/tailwind.css";\n\n@custom-variant dark (&:is(.dark *));\n\n:root {\n  --radius: 0.625rem;\n  --background: oklch(1 0 0);\n  --foreground: oklch(0% 0 0);\n  --primary: oklch(0% 0 0);\n}\n\n.dark {\n  --background: oklch(0.145 0 0);\n  --foreground: oklch(0.985 0 0);\n  --primary: oklch(0.922 0 0);\n}`,
+  theming: `@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #0f0f0f;
+  --card: #ffffff;
+  --card-foreground: #0f0f0f;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+  --border: #e5e5e5;
+  --primary: #0f0f0f;
+  --primary-foreground: #ffffff;
+  --ring: #737373;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #000000;
+  --foreground: #e7e7e7;
+  --card: #161616;
+  --card-foreground: #e7e7e7;
+  --muted: #202020;
+  --muted-foreground: #929292;
+  --border: #303030;
+  --primary: #f5f5f5;
+  --primary-foreground: #000000;
+  --ring: #a3a3a3;
+}`,
   accessibility: `// Use a visible label and an accessible name\n<Field>\n  <FieldLabel htmlFor="email">Email</FieldLabel>\n  <Input id="email" type="email" autoComplete="email" />\n  <FieldDescription>We will only use this to contact you.</FieldDescription>\n</Field>`,
 }
 
@@ -87,7 +106,7 @@ const copy = {
       {
         id: "next",
         title: "Что дальше",
-        text: "Откройте каталог, выберите нужный компонент и посмотрите живой пример, API и команду установки. Для готовых композиций загляните в Blocks.",
+        text: "Откройте каталог, выберите нужный компонент и посмотрите живой пример, API и команду установки.",
       },
     ],
   },
@@ -193,7 +212,6 @@ type DocSlug = keyof typeof copy
 export function DocsPage() {
   const params = useParams()
   const location = useLocation()
-  const navigate = useNavigate()
   const slug = (params.slug ??
     (location.pathname === "/installation"
       ? "installation"
@@ -210,74 +228,9 @@ export function DocsPage() {
         <span aria-hidden="true">/</span>
         <span className="text-foreground">{page.title}</span>
       </div>
-      <div className="grid min-w-0 gap-10 lg:grid-cols-[220px_minmax(0,1fr)] xl:gap-16">
-        <aside className="min-w-0">
-          <div className="lg:hidden">
-            <label htmlFor="docs-page-navigation" className="sr-only">
-              Раздел документации
-            </label>
-            <NativeSelect
-              id="docs-page-navigation"
-              aria-label="Раздел документации"
-              value={page.slug}
-              className="w-full"
-              onChange={(event) => {
-                const selectedPage = pages.find(
-                  (item) => item.slug === event.currentTarget.value
-                )
-                if (selectedPage) navigate(selectedPage.to)
-              }}
-            >
-              {pages.map((item) => (
-                <NativeSelectOption key={item.slug} value={item.slug}>
-                  {item.title}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-          <nav
-            aria-label="Разделы документации"
-            className="sticky top-24 hidden gap-1.5 lg:grid"
-          >
-            <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
-              Руководства
-            </p>
-            {pages.map((item) => (
-              <NavLink
-                key={item.slug}
-                to={item.to}
-                end={item.to === "/docs"}
-                className={({ isActive }) =>
-                  `rounded-md px-3 py-2.5 text-sm transition-colors ${isActive ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`
-                }
-              >
-                {item.title}
-              </NavLink>
-            ))}
-            <Separator className="my-3" />
-            <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">
-              Библиотека
-            </p>
-            <NavLink
-              to="/components"
-              className="rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-            >
-              Каталог компонентов
-            </NavLink>
-            <NavLink
-              to="/blocks"
-              className="rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-            >
-              Blocks
-            </NavLink>
-          </nav>
-        </aside>
-
+      <div className="grid min-w-0 gap-10 xl:grid-cols-[minmax(0,1fr)_190px] xl:gap-16">
         <article className="grid min-w-0 content-start gap-8">
           <header className="border-b pb-8">
-            <Badge variant="outline" className="mb-4">
-              {page.eyebrow}
-            </Badge>
             <h1 className="font-heading text-4xl font-semibold tracking-tight sm:text-5xl">
               {page.title}
             </h1>
@@ -285,7 +238,10 @@ export function DocsPage() {
               {content.lead}
             </p>
           </header>
-          <section id={content.sections[0].id} className="grid gap-4">
+          <section
+            id={content.sections[0].id}
+            className="grid scroll-mt-24 gap-4"
+          >
             <h2 className="font-heading text-xl font-semibold">
               {content.sections[0].title}
             </h2>
@@ -327,7 +283,11 @@ export function DocsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Button render={<Link to="/components" />} size="sm">
+                <Button
+                  nativeButton={false}
+                  render={<Link to="/components" />}
+                  size="sm"
+                >
                   Открыть каталог <ChevronRight />
                 </Button>
               </CardContent>
@@ -347,6 +307,35 @@ export function DocsPage() {
             </a>
           </div>
         </article>
+        <aside className="hidden xl:block">
+          <nav
+            aria-label="На этой странице"
+            className="sticky top-24 grid gap-1 border-l pl-4"
+          >
+            <p className="mb-2 text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+              На странице
+            </p>
+            {content.sections.map((section) => (
+              <a
+                key={section.id}
+                href={`#${section.id}`}
+                onClick={(event) => {
+                  event.preventDefault()
+                  const prefersReducedMotion = window.matchMedia(
+                    "(prefers-reduced-motion: reduce)"
+                  ).matches
+                  document.getElementById(section.id)?.scrollIntoView({
+                    behavior: prefersReducedMotion ? "instant" : "smooth",
+                    block: "start",
+                  })
+                }}
+                className="rounded-md px-2 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {section.title}
+              </a>
+            ))}
+          </nav>
+        </aside>
       </div>
     </div>
   )
