@@ -1,23 +1,23 @@
-/* ---------------------------------------------------------------------------
- * Maia matte glass — translucent surfaces with a restrained, frosted blur.
- * Keep the tint light enough for the content beneath to remain perceptible.
- * ------------------------------------------------------------------------- */
-
+/* X-inspired frosted surfaces: transparent black, restrained edge, real blur. */
 @layer base {
   :root {
-    --glass-fill: oklch(0.995 0 0 / 58%);
-    --glass-edge: oklch(0.55 0.003 264 / 12%);
-    --glass-saturate: 135%;
-    --glass-blur: 16px;
-    --glass-blur-bar: 24px;
-    --glass-fallback: rgb(255 255 255 / 86%);
+    --glass-fill: rgb(255 255 255 / 66%);
+    --glass-overlay-fill: rgb(255 255 255 / 72%);
+    --glass-edge: rgb(0 0 0 / 12%);
+    --glass-backdrop: rgb(0 0 0 / 42%);
     --glass-bar-fill: rgb(0 0 0 / 58%);
+    --glass-saturate: 145%;
+    --glass-blur: 18px;
+    --glass-blur-bar: 24px;
+    --glass-fallback: rgb(255 255 255 / 88%);
   }
 
   .dark {
-    --glass-fill: oklch(0.204 0 0 / 62%);
-    --glass-edge: oklch(0.85 0 0 / 14%);
-    --glass-fallback: rgb(22 22 22 / 88%);
+    --glass-fill: rgb(0 0 0 / 72%);
+    --glass-overlay-fill: rgb(0 0 0 / 64%);
+    --glass-edge: rgb(255 255 255 / 10%);
+    --glass-backdrop: rgb(0 0 0 / 54%);
+    --glass-fallback: rgb(0 0 0 / 86%);
   }
 }
 
@@ -42,10 +42,6 @@
     border-color: var(--glass-edge);
   }
 
-  .cn-sheet-overlay.cn-mobile-nav-overlay {
-    background-color: rgb(0 0 0 / 44%);
-  }
-
   .cn-glass-bar {
     /* Keep the dark-tinted glass consistent in light, dark, and system themes. */
     --background: transparent;
@@ -64,49 +60,252 @@
     color: var(--foreground);
     background-color: var(--glass-bar-fill);
     border: 0;
-    /* avoid-ai-design-ignore: K3 — frosted navigation over scrolling page content. */
+    border-bottom: 1px solid var(--glass-edge);
+    /* avoid-ai-design-ignore: K3 — X-style frosted navigation over scrolling content. */
     -webkit-backdrop-filter: blur(var(--glass-blur-bar))
       saturate(var(--glass-saturate));
-    /* avoid-ai-design-ignore: K3 — frosted navigation over scrolling page content. */
+    /* avoid-ai-design-ignore: K3 — X-style frosted navigation over scrolling content. */
     backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
   }
 
-  /* Respect reduced-transparency preferences without switching to a solid fill. */
-  @media (prefers-reduced-transparency: reduce) {
-    .cn-glass,
-    .cn-glass-bar,
-    .cn-sheet-content.cn-glass,
-    .cn-sheet-overlay.cn-mobile-nav-overlay {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
+  .cn-sheet-overlay.cn-mobile-nav-overlay {
+    background-color: var(--glass-backdrop);
+  }
+}
 
-    .cn-glass,
-    .cn-sheet-content.cn-glass {
-      background-color: var(--glass-fallback);
-    }
-
-    .cn-glass-bar {
-      background-color: rgb(0 0 0 / 88%);
-    }
+/* Apply the glass recipe to floating content without making ordinary cards glass. */
+@layer utilities {
+  :is(
+    .cn-alert-dialog-content,
+    .cn-alert-dialog-content-aria,
+    .cn-combobox-content,
+    .cn-combobox-content-aria,
+    .cn-context-menu-content,
+    .cn-context-menu-content-aria,
+    .cn-context-menu-subcontent,
+    .cn-context-menu-sub-content-aria,
+    .cn-dialog-content,
+    .cn-dialog-content-aria,
+    .cn-drawer-popup,
+    .cn-dropdown-menu-content,
+    .cn-dropdown-menu-content-aria,
+    .cn-dropdown-menu-sub-content,
+    .cn-dropdown-menu-sub-content-aria,
+    .cn-hover-card-content,
+    .cn-hover-card-content-aria,
+    .cn-menubar-content,
+    .cn-menubar-sub-content,
+    .cn-navigation-menu-content,
+    .cn-navigation-menu-popup,
+    .cn-navigation-menu-viewport,
+    .cn-popover-content,
+    .cn-popover-content-aria,
+    .cn-select-content,
+    .cn-select-content-aria,
+    .cn-sheet-content,
+    .cn-toast,
+    .cn-tooltip-content,
+    .cn-tooltip-content-aria
+  ):not([data-glass="off"]) {
+    background-color: var(--glass-overlay-fill);
+    border: 1px solid var(--glass-edge);
+    /* avoid-ai-design-ignore: K3 — frosted treatment is limited to floating UI. */
+    -webkit-backdrop-filter: blur(var(--glass-blur))
+      saturate(var(--glass-saturate));
+    /* avoid-ai-design-ignore: K3 — frosted treatment is limited to floating UI. */
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   }
 
-  @supports not (
-    /* avoid-ai-design-ignore: K3 — translucent fallback when backdrop blur is unavailable. */
-      (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  :is(.cn-tooltip-content, .cn-tooltip-content-aria):not([data-glass="off"]) {
+    color: var(--popover-foreground);
+  }
+
+  :is(.cn-tooltip-arrow, .cn-tooltip-arrow-aria):not([data-glass="off"]) {
+    background-color: var(--glass-overlay-fill);
+    fill: var(--glass-overlay-fill);
+  }
+
+  :is(
+    .cn-alert-dialog-overlay,
+    .cn-alert-dialog-overlay-aria,
+    .cn-dialog-overlay,
+    .cn-dialog-overlay-aria,
+    .cn-drawer-overlay,
+    .cn-sheet-overlay
+  ):not([data-glass="off"]) {
+    background-color: var(--glass-backdrop);
+    -webkit-backdrop-filter: blur(3px) saturate(var(--glass-saturate));
+    backdrop-filter: blur(3px) saturate(var(--glass-saturate));
+  }
+}
+
+/* Honor reduced-transparency preferences and browsers without backdrop blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .cn-glass,
+  .cn-glass-bar,
+  .cn-sheet-content.cn-glass,
+  :is(
+    .cn-alert-dialog-content,
+    .cn-alert-dialog-content-aria,
+    .cn-combobox-content,
+    .cn-combobox-content-aria,
+    .cn-context-menu-content,
+    .cn-context-menu-content-aria,
+    .cn-context-menu-subcontent,
+    .cn-context-menu-sub-content-aria,
+    .cn-dialog-content,
+    .cn-dialog-content-aria,
+    .cn-drawer-popup,
+    .cn-dropdown-menu-content,
+    .cn-dropdown-menu-content-aria,
+    .cn-dropdown-menu-sub-content,
+    .cn-dropdown-menu-sub-content-aria,
+    .cn-hover-card-content,
+    .cn-hover-card-content-aria,
+    .cn-menubar-content,
+    .cn-menubar-sub-content,
+    .cn-navigation-menu-content,
+    .cn-navigation-menu-popup,
+    .cn-navigation-menu-viewport,
+    .cn-popover-content,
+    .cn-popover-content-aria,
+    .cn-select-content,
+    .cn-select-content-aria,
+    .cn-sheet-content,
+    .cn-toast,
+    .cn-tooltip-content,
+    .cn-tooltip-content-aria,
+    .cn-alert-dialog-overlay,
+    .cn-alert-dialog-overlay-aria,
+    .cn-dialog-overlay,
+    .cn-dialog-overlay-aria,
+    .cn-drawer-overlay,
+    .cn-sheet-overlay
   ) {
-    .cn-glass,
-    .cn-sheet-content.cn-glass {
-      background-color: var(--glass-fallback);
-    }
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 
-    .cn-glass-bar {
-      background-color: rgb(0 0 0 / 88%);
-    }
+  .cn-glass,
+  .cn-sheet-content.cn-glass,
+  :is(
+    .cn-alert-dialog-content,
+    .cn-alert-dialog-content-aria,
+    .cn-combobox-content,
+    .cn-combobox-content-aria,
+    .cn-context-menu-content,
+    .cn-context-menu-content-aria,
+    .cn-context-menu-subcontent,
+    .cn-context-menu-sub-content-aria,
+    .cn-dialog-content,
+    .cn-dialog-content-aria,
+    .cn-drawer-popup,
+    .cn-dropdown-menu-content,
+    .cn-dropdown-menu-content-aria,
+    .cn-dropdown-menu-sub-content,
+    .cn-dropdown-menu-sub-content-aria,
+    .cn-hover-card-content,
+    .cn-hover-card-content-aria,
+    .cn-menubar-content,
+    .cn-menubar-sub-content,
+    .cn-navigation-menu-content,
+    .cn-navigation-menu-popup,
+    .cn-navigation-menu-viewport,
+    .cn-popover-content,
+    .cn-popover-content-aria,
+    .cn-select-content,
+    .cn-select-content-aria,
+    .cn-sheet-content,
+    .cn-toast,
+    .cn-tooltip-content,
+    .cn-tooltip-content-aria
+  ) {
+    background-color: var(--glass-fallback);
+  }
+}
 
-    .cn-sheet-overlay.cn-mobile-nav-overlay {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .cn-glass,
+  .cn-glass-bar,
+  .cn-sheet-content.cn-glass,
+  :is(
+    .cn-alert-dialog-content,
+    .cn-alert-dialog-content-aria,
+    .cn-combobox-content,
+    .cn-combobox-content-aria,
+    .cn-context-menu-content,
+    .cn-context-menu-content-aria,
+    .cn-context-menu-subcontent,
+    .cn-context-menu-sub-content-aria,
+    .cn-dialog-content,
+    .cn-dialog-content-aria,
+    .cn-drawer-popup,
+    .cn-dropdown-menu-content,
+    .cn-dropdown-menu-content-aria,
+    .cn-dropdown-menu-sub-content,
+    .cn-dropdown-menu-sub-content-aria,
+    .cn-hover-card-content,
+    .cn-hover-card-content-aria,
+    .cn-menubar-content,
+    .cn-menubar-sub-content,
+    .cn-navigation-menu-content,
+    .cn-navigation-menu-popup,
+    .cn-navigation-menu-viewport,
+    .cn-popover-content,
+    .cn-popover-content-aria,
+    .cn-select-content,
+    .cn-select-content-aria,
+    .cn-sheet-content,
+    .cn-toast,
+    .cn-tooltip-content,
+    .cn-tooltip-content-aria,
+    .cn-alert-dialog-overlay,
+    .cn-alert-dialog-overlay-aria,
+    .cn-dialog-overlay,
+    .cn-dialog-overlay-aria,
+    .cn-drawer-overlay,
+    .cn-sheet-overlay
+  ) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .cn-glass,
+  .cn-sheet-content.cn-glass,
+  :is(
+    .cn-alert-dialog-content,
+    .cn-alert-dialog-content-aria,
+    .cn-combobox-content,
+    .cn-combobox-content-aria,
+    .cn-context-menu-content,
+    .cn-context-menu-content-aria,
+    .cn-context-menu-subcontent,
+    .cn-context-menu-sub-content-aria,
+    .cn-dialog-content,
+    .cn-dialog-content-aria,
+    .cn-drawer-popup,
+    .cn-dropdown-menu-content,
+    .cn-dropdown-menu-content-aria,
+    .cn-dropdown-menu-sub-content,
+    .cn-dropdown-menu-sub-content-aria,
+    .cn-hover-card-content,
+    .cn-hover-card-content-aria,
+    .cn-menubar-content,
+    .cn-menubar-sub-content,
+    .cn-navigation-menu-content,
+    .cn-navigation-menu-popup,
+    .cn-navigation-menu-viewport,
+    .cn-popover-content,
+    .cn-popover-content-aria,
+    .cn-select-content,
+    .cn-select-content-aria,
+    .cn-sheet-content,
+    .cn-toast,
+    .cn-tooltip-content,
+    .cn-tooltip-content-aria
+  ) {
+    background-color: var(--glass-fallback);
   }
 }

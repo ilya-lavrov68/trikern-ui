@@ -113,7 +113,7 @@ export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
       title="Поиск по Trikern UI"
       description="Найдите страницу документации или компонент"
       showCloseButton
-      className="top-[10vh] max-h-[80vh] w-[calc(100vw-2rem)] max-w-xl gap-0 overflow-hidden border border-border bg-popover p-0 text-popover-foreground ring-1 ring-foreground/10 sm:max-w-2xl"
+      className="top-[10vh] max-h-[80vh] w-[calc(100vw-2rem)] max-w-xl gap-0 overflow-hidden border border-border bg-popover p-0 text-popover-foreground sm:max-w-2xl"
     >
       <Command
         label="Поиск по документации и компонентам"

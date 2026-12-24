@@ -46,8 +46,8 @@ const pages = [
 const commands = {
   start: `pnpm dlx shadcn@latest add button --base base\n\nimport { Button } from "@/components/ui/button"`,
   installation: `pnpm dlx shadcn@latest add button input field --base base\n\n# Для примеров с Lucide\npnpm add lucide-react`,
-  // avoid-ai-design-ignore: K1 — the example retains shadcn’s default zinc base.
-  migration: `// components.json\n{\n  "style": "base-maia",\n  "rsc": false,\n  "tsx": true,\n  "tailwind": {\n    "config": "",\n    "css": "src/app.css",\n    "baseColor": "zinc",\n    "cssVariables": true\n  },\n  "iconLibrary": "lucide",\n  "aliases": {\n    "components": "@/components",\n    "utils": "@/lib/utils",\n    "ui": "@/components/ui"\n  }\n}`,
+  // avoid-ai-design-ignore: K1 — the neutral CLI seed is overridden by custom X-style tokens.
+  migration: `// components.json\n{\n  "style": "base-maia",\n  "rsc": false,\n  "tsx": true,\n  "tailwind": {\n    "config": "",\n    "css": "src/app.css",\n    "baseColor": "neutral",\n    "cssVariables": true\n  },\n  "iconLibrary": "lucide",\n  "aliases": {\n    "components": "@/components",\n    "utils": "@/lib/utils",\n    "ui": "@/components/ui"\n  }\n}`,
   theming: `@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -71,15 +71,15 @@ const commands = {
 .dark {
   color-scheme: dark;
   --background: #000000;
-  --foreground: #e7e7e7;
-  --card: #161616;
-  --card-foreground: #e7e7e7;
-  --muted: #202020;
-  --muted-foreground: #929292;
-  --border: #303030;
-  --primary: #f5f5f5;
+  --foreground: #e7e9ea;
+  --card: #080808;
+  --card-foreground: #e7e9ea;
+  --muted: #080808;
+  --muted-foreground: #808080;
+  --border: #222222;
+  --primary: #e7e9ea;
   --primary-foreground: #000000;
-  --ring: #a3a3a3;
+  --ring: #8a8a8a;
 }`,
   accessibility: `// Use a visible label and an accessible name\n<Field>\n  <FieldLabel htmlFor="email">Email</FieldLabel>\n  <Input id="email" type="email" autoComplete="email" />\n  <FieldDescription>We will only use this to contact you.</FieldDescription>\n</Field>`,
 }
