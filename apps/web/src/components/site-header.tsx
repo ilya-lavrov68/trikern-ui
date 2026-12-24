@@ -181,6 +181,7 @@ export function SiteHeader({ onOpenSearch, onToggleSearch }: SiteHeaderProps) {
           <Separator
             orientation="vertical"
             className="mx-1 hidden h-4 sm:block"
+            style={{ alignSelf: "center" }}
           />
           <DropdownMenu>
             <DropdownMenuTrigger

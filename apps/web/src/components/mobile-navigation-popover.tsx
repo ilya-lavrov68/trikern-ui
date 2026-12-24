@@ -43,7 +43,10 @@ function MenuGlyph({ open }: { open: boolean }) {
 }
 
 function getAlignOffset() {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+  if (
+    typeof window === "undefined" ||
+    typeof window.matchMedia !== "function"
+  ) {
     return -16
   }
 
@@ -101,7 +104,7 @@ export function MobileNavigationPopover({
         alignOffset={alignOffset}
         sideOffset={12}
         collisionPadding={0}
-        className="cn-mobile-navigation-popover no-scrollbar h-[calc(100dvh_-_3.5rem)] w-screen max-w-none overflow-y-auto overscroll-contain rounded-none border-none bg-background p-0 shadow-none ring-0 duration-100 lg:hidden data-open:animate-none"
+        className="cn-mobile-navigation-popover no-scrollbar h-[calc(100dvh_-_3.5rem)] w-screen max-w-none overflow-y-auto overscroll-contain rounded-none border-none bg-background p-0 ring-0 duration-100 lg:hidden data-open:animate-none"
       >
         <PopoverTitle className="sr-only">{title}</PopoverTitle>
         <div

@@ -64,7 +64,7 @@ function InputGroupAddon({
 }
 
 const inputGroupButtonVariants = cva(
-  "cn-input-group-button flex items-center shadow-none",
+  "cn-input-group-button flex items-center",
   {
     variants: {
       size: {

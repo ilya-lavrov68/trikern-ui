@@ -1,55 +1,45 @@
 /* ---------------------------------------------------------------------------
- * Maia glass — shared translucent surfaces with a borderless black header.
- *
- * Tokens live here so the web app and installed components use the same
- * treatment. The header deliberately does not use the regular edge token.
+ * Maia matte glass — translucent surfaces with a restrained, frosted blur.
+ * Keep the tint light enough for the content beneath to remain perceptible.
  * ------------------------------------------------------------------------- */
 
 @layer base {
   :root {
-    --glass-fill: oklch(0.995 0 0 / 72%);
-    --glass-fill-strong: oklch(0.955 0.004 264 / 82%);
-    --glass-edge: oklch(0.55 0.003 264 / 10%);
-    --glass-highlight: oklch(1 0 0 / 10%);
-    --glass-saturate: 180%;
+    --glass-fill: oklch(0.995 0 0 / 58%);
+    --glass-edge: oklch(0.55 0.003 264 / 12%);
+    --glass-saturate: 135%;
     --glass-blur: 16px;
     --glass-blur-bar: 24px;
+    --glass-fallback: rgb(255 255 255 / 86%);
+    --glass-bar-fill: rgb(0 0 0 / 58%);
   }
 
   .dark {
-    --glass-fill: oklch(0.204 0 0 / 78%);
-    --glass-fill-strong: oklch(0.178 0 0 / 86%);
-    --glass-edge: oklch(0.35 0.003 264 / 45%);
-    --glass-highlight: oklch(1 0 0 / 6%);
+    --glass-fill: oklch(0.204 0 0 / 62%);
+    --glass-edge: oklch(0.85 0 0 / 14%);
+    --glass-fallback: rgb(22 22 22 / 88%);
   }
 }
 
 @layer components {
   .cn-glass {
     background-color: var(--glass-fill);
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для плавающих поверхностей. */
+    border: 1px solid var(--glass-edge);
+    /* avoid-ai-design-ignore: K3 — frosted surface requested for floating panels. */
     -webkit-backdrop-filter: blur(var(--glass-blur))
       saturate(var(--glass-saturate));
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для плавающих поверхностей. */
+    /* avoid-ai-design-ignore: K3 — frosted surface requested for floating panels. */
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-    box-shadow:
-      inset 0 0 0 1px var(--glass-edge),
-      inset 0 1px 0 0 var(--glass-highlight);
   }
 
-  /* SheetContent has an opaque component background, so the more specific
-   * selector lets opt-in mobile panels keep the shared glass surface. */
   .cn-sheet-content.cn-glass {
     background-color: var(--glass-fill);
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для мобильных панелей. */
+    /* avoid-ai-design-ignore: K3 — frosted surface requested for mobile panels. */
     -webkit-backdrop-filter: blur(var(--glass-blur-bar))
       saturate(var(--glass-saturate));
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для мобильных панелей. */
+    /* avoid-ai-design-ignore: K3 — frosted surface requested for mobile panels. */
     backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
     border-color: var(--glass-edge);
-    box-shadow:
-      inset 0 1px 0 0 var(--glass-highlight),
-      12px 0 36px rgb(0 0 0 / 18%);
   }
 
   .cn-sheet-overlay.cn-mobile-nav-overlay {
@@ -57,7 +47,7 @@
   }
 
   .cn-glass-bar {
-    /* Keep the requested black glass consistent in light, dark, and system themes. */
+    /* Keep the dark-tinted glass consistent in light, dark, and system themes. */
     --background: transparent;
     --foreground: #f5f5f5;
     --primary: #f5f5f5;
@@ -72,17 +62,16 @@
     --input: rgb(255 255 255 / 16%);
     --ring: #d4d4d4;
     color: var(--foreground);
-    background-color: rgb(0 0 0 / 78%);
+    background-color: var(--glass-bar-fill);
     border: 0;
-    box-shadow: none;
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для навигации над прокручиваемой страницей. */
+    /* avoid-ai-design-ignore: K3 — frosted navigation over scrolling page content. */
     -webkit-backdrop-filter: blur(var(--glass-blur-bar))
       saturate(var(--glass-saturate));
-    /* avoid-ai-design-ignore: K3 — стекло задано брифом для навигации над прокручиваемой страницей. */
+    /* avoid-ai-design-ignore: K3 — frosted navigation over scrolling page content. */
     backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
   }
 
-  /* Respect reduced transparency without changing the header's geometry. */
+  /* Respect reduced-transparency preferences without switching to a solid fill. */
   @media (prefers-reduced-transparency: reduce) {
     .cn-glass,
     .cn-glass-bar,
@@ -94,27 +83,25 @@
 
     .cn-glass,
     .cn-sheet-content.cn-glass {
-      background-color: var(--card);
+      background-color: var(--glass-fallback);
     }
 
     .cn-glass-bar {
-      background-color: #000000;
+      background-color: rgb(0 0 0 / 88%);
     }
   }
 
   @supports not (
-    /* avoid-ai-design-ignore: K3 — fallback for browsers without glass support. */
+    /* avoid-ai-design-ignore: K3 — translucent fallback when backdrop blur is unavailable. */
       (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
   ) {
     .cn-glass,
     .cn-sheet-content.cn-glass {
-      background-color: var(--card);
-      box-shadow: none;
+      background-color: var(--glass-fallback);
     }
 
     .cn-glass-bar {
-      background-color: #000000;
-      box-shadow: none;
+      background-color: rgb(0 0 0 / 88%);
     }
 
     .cn-sheet-overlay.cn-mobile-nav-overlay {
