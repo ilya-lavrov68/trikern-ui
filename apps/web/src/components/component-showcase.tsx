@@ -37,6 +37,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@trikern/ui/components/alert-dialog"
+import {
+  Autocomplete,
+  AutocompleteContent,
+  AutocompleteEmpty,
+  AutocompleteItem,
+  AutocompleteInput,
+  AutocompleteList,
+} from "@trikern/ui/components/autocomplete"
 import { AspectRatio } from "@trikern/ui/components/aspect-ratio"
 import {
   Avatar,
@@ -81,6 +89,7 @@ import {
   ChartTooltipContent,
 } from "@trikern/ui/components/chart"
 import { Checkbox } from "@trikern/ui/components/checkbox"
+import { CheckboxGroup } from "@trikern/ui/components/checkbox-group"
 import {
   Collapsible,
   CollapsibleContent,
@@ -184,6 +193,20 @@ import {
   MenubarMenu,
   MenubarTrigger,
 } from "@trikern/ui/components/menubar"
+import {
+  Meter,
+  MeterIndicator,
+  MeterLabel,
+  MeterTrack,
+  MeterValue,
+} from "@trikern/ui/components/meter"
+import {
+  NumberField,
+  NumberFieldDecrement,
+  NumberFieldGroup,
+  NumberFieldIncrement,
+  NumberFieldInput,
+} from "@trikern/ui/components/number-field"
 import {
   Message,
   MessageAvatar,
@@ -293,6 +316,14 @@ import {
   TableHeader,
   TableRow,
 } from "@trikern/ui/components/table"
+import {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarInput,
+  ToolbarLink,
+  ToolbarSeparator,
+} from "@trikern/ui/components/toolbar"
 import {
   Tabs,
   TabsContent,
@@ -444,6 +475,26 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           </AspectRatio>
         </div>
       )
+    case "autocomplete":
+      return (
+        <Autocomplete items={["React", "Vue", "Svelte", "Solid"]}>
+          <AutocompleteInput
+            aria-label="Найти библиотеку"
+            placeholder="Например, React"
+            className="max-w-xs"
+          />
+          <AutocompleteContent>
+            <AutocompleteEmpty>Совпадений нет.</AutocompleteEmpty>
+            <AutocompleteList>
+              {(item: string) => (
+                <AutocompleteItem key={item} value={item}>
+                  {item}
+                </AutocompleteItem>
+              )}
+            </AutocompleteList>
+          </AutocompleteContent>
+        </Autocomplete>
+      )
     case "avatar":
       return (
         <div className="flex items-center gap-5">
@@ -566,7 +617,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             {carouselSlides.map((item, index) => (
               <CarouselItem key={item}>
                 <div className="rounded-xl border bg-card p-6">
-                  <span className="font-mono text-xs text-muted-foreground">
+                  <span className="text-xs text-muted-foreground tabular-nums">
                     0{index + 1} / 0{carouselSlides.length}
                   </span>
                   <h3 className="mt-3 font-heading text-lg font-medium">
@@ -637,6 +688,9 @@ export function ComponentShowcase({ slug }: { slug: string }) {
                 stroke="var(--color-value)"
                 strokeWidth={2}
                 fill="url(#activityFill)"
+                isAnimationActive="auto"
+                animationDuration={200}
+                animationEasing="ease-out"
               />
             </AreaChart>
           </ChartContainer>
@@ -658,6 +712,27 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             <span>Выбрать все вложенные пункты</span>
           </label>
         </div>
+      )
+    case "checkbox-group":
+      return (
+        <CheckboxGroup
+          aria-label="Каналы уведомлений"
+          defaultValue={["email"]}
+          className="w-full max-w-sm"
+        >
+          <label className="flex items-center gap-3 text-sm">
+            <Checkbox name="notification-channel" value="email" />
+            <span>Электронная почта</span>
+          </label>
+          <label className="flex items-center gap-3 text-sm">
+            <Checkbox name="notification-channel" value="push" />
+            <span>Push-уведомления</span>
+          </label>
+          <label className="flex items-center gap-3 text-sm">
+            <Checkbox name="notification-channel" value="digest" />
+            <span>Еженедельный дайджест</span>
+          </label>
+        </CheckboxGroup>
       )
     case "collapsible":
       return (
@@ -686,6 +761,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           <Combobox items={["React", "TypeScript", "Vite", "Tailwind CSS"]}>
             <ComboboxInput
               aria-label="Технология"
+              triggerLabel="Показать варианты технологии"
               placeholder="Найдите технологию…"
             />
             <ComboboxContent>
@@ -1060,6 +1136,16 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           </MenubarMenu>
         </Menubar>
       )
+    case "meter":
+      return (
+        <Meter value={72} min={0} max={100} className="max-w-sm">
+          <MeterLabel>Использовано хранилища</MeterLabel>
+          <MeterValue>{(_formattedValue, value) => `${value}%`}</MeterValue>
+          <MeterTrack>
+            <MeterIndicator />
+          </MeterTrack>
+        </Meter>
+      )
     case "navigation-menu":
       return (
         <NavigationMenu>
@@ -1103,6 +1189,19 @@ export function ComponentShowcase({ slug }: { slug: string }) {
             </NavigationMenuItem>
           </NavigationMenuList>
         </NavigationMenu>
+      )
+    case "number-field":
+      return (
+        <div className="grid gap-2">
+          <Label htmlFor="team-size">Количество мест</Label>
+          <NumberField id="team-size" defaultValue={5} min={1} max={12}>
+            <NumberFieldGroup>
+              <NumberFieldDecrement aria-label="Уменьшить количество мест" />
+              <NumberFieldInput />
+              <NumberFieldIncrement aria-label="Увеличить количество мест" />
+            </NumberFieldGroup>
+          </NumberField>
+        </div>
       )
     case "pagination":
       return (
@@ -1237,7 +1336,12 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           <ResizablePanel defaultSize={62} minSize={30}>
             <div className="h-full min-w-0 p-4">
               <p className="text-sm font-medium">button.tsx</p>
-              <pre className="mt-3 max-w-full overflow-x-auto text-xs whitespace-pre text-muted-foreground">
+              <pre
+                role="region"
+                aria-label="Код компонента Button"
+                tabIndex={0}
+                className="mt-3 max-w-full overflow-x-auto rounded-sm text-xs whitespace-pre text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              >
                 {`export function Button() {
   return <button />
 }`}
@@ -1332,7 +1436,9 @@ export function ComponentShowcase({ slug }: { slug: string }) {
                 <Input id="sheet-name" defaultValue="Анна Иванова" />
               </Field>
               <Field>
-                <FieldLabel htmlFor="sheet-username">Имя пользователя</FieldLabel>
+                <FieldLabel htmlFor="sheet-username">
+                  Имя пользователя
+                </FieldLabel>
                 <Input id="sheet-username" defaultValue="@anna" />
               </Field>
             </div>
@@ -1463,7 +1569,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               <TableCell>
                 <Badge variant="secondary">Стабильный</Badge>
               </TableCell>
-              <TableCell className="text-right font-mono text-xs">
+              <TableCell className="text-right text-xs tabular-nums">
                 1.4.0
               </TableCell>
             </TableRow>
@@ -1472,7 +1578,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               <TableCell>
                 <Badge variant="secondary">Стабильный</Badge>
               </TableCell>
-              <TableCell className="text-right font-mono text-xs">
+              <TableCell className="text-right text-xs tabular-nums">
                 1.4.0
               </TableCell>
             </TableRow>
@@ -1481,7 +1587,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               <TableCell>
                 <Badge variant="outline">Beta</Badge>
               </TableCell>
-              <TableCell className="text-right font-mono text-xs">
+              <TableCell className="text-right text-xs tabular-nums">
                 0.9.2
               </TableCell>
             </TableRow>
@@ -1536,7 +1642,11 @@ export function ComponentShowcase({ slug }: { slug: string }) {
       return (
         <Field className="w-full max-w-sm">
           <FieldLabel htmlFor="comment-textarea">Комментарий</FieldLabel>
-          <Textarea id="comment-textarea" placeholder="Напишите сообщение…" rows={4} />
+          <Textarea
+            id="comment-textarea"
+            placeholder="Напишите сообщение…"
+            rows={4}
+          />
           <FieldDescription>Максимум 500 символов.</FieldDescription>
         </Field>
       )
@@ -1590,6 +1700,24 @@ export function ComponentShowcase({ slug }: { slug: string }) {
           <ToggleGroupItem value="center">По центру</ToggleGroupItem>
           <ToggleGroupItem value="right">Справа</ToggleGroupItem>
         </ToggleGroup>
+      )
+    case "toolbar":
+      return (
+        <Toolbar aria-label="Панель форматирования" className="w-full max-w-lg">
+          <ToolbarGroup aria-label="Форматирование текста">
+            <ToolbarButton aria-label="Полужирный">
+              <Bold aria-hidden="true" className="size-4" />
+            </ToolbarButton>
+            <ToolbarButton>Курсив</ToolbarButton>
+          </ToolbarGroup>
+          <ToolbarSeparator />
+          <ToolbarInput
+            aria-label="Размер шрифта"
+            type="number"
+            defaultValue={16}
+          />
+          <ToolbarLink href="#/docs/installation">Справка</ToolbarLink>
+        </Toolbar>
       )
     case "tooltip":
       return (
@@ -1787,7 +1915,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
         <CodeBlock className="w-full max-w-xl">
           <CodeBlockHeader>
             <CodeBlockTitle>
-              <span className="font-mono text-xs">button.tsx</span>
+              <code className="text-xs">button.tsx</code>
             </CodeBlockTitle>
           </CodeBlockHeader>
           <CodeBlockContent
@@ -1804,7 +1932,7 @@ export function ComponentShowcase({ slug }: { slug: string }) {
               <MessageHeader>Trikern Assistant</MessageHeader>
               <div className="rounded-xl border bg-card px-4 py-3 text-sm leading-6">
                 Для формы используйте{" "}
-                <code className="rounded bg-muted px-1 py-0.5 font-mono text-xs">
+                <code className="rounded bg-muted px-1 py-0.5 text-xs">
                   Field
                 </code>
                 , чтобы связать label, описание и состояние ошибки.
@@ -1824,8 +1952,8 @@ export function ComponentShowcase({ slug }: { slug: string }) {
     default:
       return (
         <div className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-          Для <span className="font-mono text-foreground">{slug}</span> доступны
-          component exports и API. Образец композиции приведён ниже.
+          Для <code className="text-foreground">{slug}</code> доступны component
+          exports и API. Образец композиции приведён ниже.
         </div>
       )
   }

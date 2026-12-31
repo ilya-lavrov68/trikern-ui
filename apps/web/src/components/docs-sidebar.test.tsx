@@ -40,7 +40,7 @@ test("mobile documentation search closes its popover before opening", async () =
   )
 
   await user.click(
-    screen.getByRole("button", { name: "Открыть навигацию документации" })
+    screen.getByRole("button", { name: "Открыть меню документации" })
   )
   const panel = screen.getByRole("dialog", { name: "Документация" })
   expect(panel.getAttribute("data-slot")).toBe("popover-content")
@@ -64,12 +64,12 @@ test("mobile documentation keeps the other site sections one tap away", async ()
   )
 
   await user.click(
-    screen.getByRole("button", { name: "Открыть навигацию документации" })
+    screen.getByRole("button", { name: "Открыть меню документации" })
   )
   expect(screen.getByRole("navigation", { name: "Разделы сайта" })).toBeTruthy()
   expect(
     screen.getByRole("button", {
-      name: "Закрыть навигацию документации",
+      name: "Закрыть меню документации",
     })
   ).toBeTruthy()
 
@@ -91,7 +91,7 @@ test("mobile section navigation marks installation as part of documentation", as
   )
 
   await user.click(
-    screen.getByRole("button", { name: "Открыть навигацию документации" })
+    screen.getByRole("button", { name: "Открыть меню документации" })
   )
 
   expect(

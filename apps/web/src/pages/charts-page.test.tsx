@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { AnimationControllerProvider } from "recharts"
 import { MemoryRouter } from "react-router-dom"
 import { expect, test, vi } from "vitest"
 import { ChartsPage } from "@/pages/charts-page"
@@ -41,7 +42,7 @@ test("exports the selected activity range as a UTF-8 CSV download", async () => 
     await user.click(screen.getByRole("button", { name: "6 месяцев" }))
     await user.click(
       screen.getByRole("button", {
-        name: "Скачать данные активности в CSV",
+        name: "Скачать CSV с данными активности",
       })
     )
 
@@ -71,6 +72,61 @@ test("exports the selected activity range as a UTF-8 CSV download", async () => 
       Object.defineProperty(URL, "revokeObjectURL", originalRevoke)
     } else {
       Reflect.deleteProperty(URL, "revokeObjectURL")
+    }
+  }
+})
+
+test("charts respect the reduced-motion preference", () => {
+  const originalMatchMedia = Object.getOwnPropertyDescriptor(
+    window,
+    "matchMedia"
+  )
+  const originalResizeObserver = globalThis.ResizeObserver
+  let prefersReducedMotion = true
+  const matchMedia = vi.fn().mockImplementation((media: string) => ({
+    matches:
+      media === "(prefers-reduced-motion: reduce)" && prefersReducedMotion,
+    media,
+    onchange: null,
+    addListener: vi.fn(),
+    removeListener: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
+    dispatchEvent: vi.fn(),
+  }))
+  const animationController = vi.fn(() => () => {})
+
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: matchMedia,
+  })
+  globalThis.ResizeObserver = undefined as unknown as typeof ResizeObserver
+
+  try {
+    const renderCharts = () =>
+      render(
+        <AnimationControllerProvider value={animationController}>
+          <MemoryRouter>
+            <ChartsPage />
+          </MemoryRouter>
+        </AnimationControllerProvider>
+      )
+
+    const reducedMotionRender = renderCharts()
+    expect(matchMedia).toHaveBeenCalledWith("(prefers-reduced-motion: reduce)")
+    expect(animationController).not.toHaveBeenCalled()
+    reducedMotionRender.unmount()
+
+    prefersReducedMotion = false
+    const motionAllowedRender = renderCharts()
+    expect(animationController).toHaveBeenCalled()
+    motionAllowedRender.unmount()
+  } finally {
+    globalThis.ResizeObserver = originalResizeObserver
+    if (originalMatchMedia) {
+      Object.defineProperty(window, "matchMedia", originalMatchMedia)
+    } else {
+      Reflect.deleteProperty(window, "matchMedia")
     }
   }
 })

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter, useLocation } from "react-router-dom"
 import { expect, test, vi } from "vitest"
@@ -245,6 +245,121 @@ test("the site search shows its empty state for an unmatched query", async () =>
 
   expect(await screen.findByText(/Ничего не найдено/)).toBeTruthy()
   expect(screen.queryByRole("option")).toBeNull()
+})
+
+test("the site search puts an exact component match ahead of fuzzy documentation results", async () => {
+  const user = userEvent.setup()
+  const onClose = vi.fn()
+
+  render(
+    <MemoryRouter initialEntries={["/"]}>
+      <SiteSearchDialog onClose={onClose} />
+      <CurrentPath />
+    </MemoryRouter>
+  )
+
+  await user.type(
+    screen.getByRole("combobox", {
+      name: "Поиск по документации и компонентам",
+    }),
+    "button"
+  )
+
+  expect(await screen.findByRole("option", { name: /^Button/ })).toBeTruthy()
+  expect(screen.getAllByRole("option")).toHaveLength(1)
+  await user.keyboard("{Enter}")
+
+  await waitFor(() => {
+    expect(screen.getByLabelText("Current path").textContent).toBe(
+      "/components/button"
+    )
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+})
+
+test("combobox and slider controls expose accessible names on their actual controls", () => {
+  const { unmount: unmountCombobox } = render(
+    <ComponentShowcase slug="combobox" />
+  )
+  expect(
+    screen.getByRole("button", { name: "Показать варианты технологии" })
+  ).toBeTruthy()
+  unmountCombobox()
+
+  const { container } = render(<ComponentShowcase slug="slider" />)
+  const rangeInput = container.querySelector<HTMLInputElement>(
+    'input[type="range"]'
+  )
+  expect(rangeInput?.getAttribute("aria-label")).toBe("Громкость")
+})
+
+test("Autocomplete filters suggestions and commits a selected value", async () => {
+  const user = userEvent.setup()
+  render(<ComponentShowcase slug="autocomplete" />)
+
+  const input = screen.getByRole("combobox", { name: "Найти библиотеку" })
+  await user.type(input, "Re")
+
+  const option = await screen.findByRole("option", { name: "React" })
+  expect(screen.queryByRole("option", { name: "Vue" })).toBeNull()
+  await user.click(option)
+  expect((input as HTMLInputElement).value).toBe("React")
+})
+
+test("Checkbox Group exposes the selected options as one labeled group", async () => {
+  const user = userEvent.setup()
+  render(<ComponentShowcase slug="checkbox-group" />)
+
+  const group = screen.getByRole("group", { name: "Каналы уведомлений" })
+  const email = within(group).getByRole("checkbox", {
+    name: "Электронная почта",
+  })
+  const push = within(group).getByRole("checkbox", {
+    name: "Push-уведомления",
+  })
+  expect(email.getAttribute("aria-checked")).toBe("true")
+  expect(push.getAttribute("aria-checked")).toBe("false")
+
+  await user.click(push)
+  expect(push.getAttribute("aria-checked")).toBe("true")
+})
+
+test("Meter and Number Field retain their accessible values and controls", async () => {
+  const user = userEvent.setup()
+  const { unmount } = render(<ComponentShowcase slug="meter" />)
+
+  const meter = screen.getByRole("meter", {
+    name: "Использовано хранилища",
+  })
+  expect(meter.getAttribute("aria-valuenow")).toBe("72")
+  unmount()
+
+  render(<ComponentShowcase slug="number-field" />)
+  const input = screen.getByRole("textbox", { name: "Количество мест" })
+  expect((input as HTMLInputElement).value).toBe("5")
+  await user.click(
+    screen.getByRole("button", { name: "Увеличить количество мест" })
+  )
+  expect((input as HTMLInputElement).value).toBe("6")
+})
+
+test("Toolbar exposes its label and reachable controls", () => {
+  render(<ComponentShowcase slug="toolbar" />)
+
+  const toolbar = screen.getByRole("toolbar", { name: "Панель форматирования" })
+  expect(
+    within(toolbar).getByRole("button", { name: "Полужирный" })
+  ).toBeTruthy()
+  expect(
+    within(toolbar).getByRole("spinbutton", { name: "Размер шрифта" })
+  ).toBeTruthy()
+})
+
+test("scrollable code in the resizable demo is named and keyboard reachable", () => {
+  render(<ComponentShowcase slug="resizable" />)
+
+  const code = screen.getByRole("region", { name: "Код компонента Button" })
+  expect(code.getAttribute("tabindex")).toBe("0")
 })
 
 for (const { name, slug } of components) {

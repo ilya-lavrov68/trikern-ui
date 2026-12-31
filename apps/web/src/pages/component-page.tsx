@@ -284,9 +284,13 @@ export function ComponentPage() {
                   aria-current={isActive ? "location" : undefined}
                   onClick={(event) => {
                     event.preventDefault()
-                    document
-                      .getElementById(item.id)
-                      ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                    const prefersReducedMotion = window.matchMedia(
+                      "(prefers-reduced-motion: reduce)"
+                    ).matches
+                    document.getElementById(item.id)?.scrollIntoView({
+                      behavior: prefersReducedMotion ? "instant" : "smooth",
+                      block: "start",
+                    })
                   }}
                   className={`rounded-md px-2 py-1.5 text-xs transition-colors ${
                     isActive

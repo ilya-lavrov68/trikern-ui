@@ -133,7 +133,7 @@ export function DocsSidebarMobile({
   return (
     <MobileNavigationPopover
       title="Документация"
-      triggerLabel="навигацию документации"
+      triggerLabel="меню документации"
       open={open}
       onOpenChange={setOpen}
       panelClassName="gap-6"

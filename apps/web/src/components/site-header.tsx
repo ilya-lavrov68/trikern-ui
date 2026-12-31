@@ -140,15 +140,23 @@ export function SiteHeader({ onOpenSearch, onToggleSearch }: SiteHeaderProps) {
             className="hidden w-40 justify-between rounded-md border-border bg-background px-2.5 text-muted-foreground hover:bg-muted xl:inline-flex"
             onClick={openSearch}
             aria-label="Поиск по сайту"
+            aria-describedby="site-search-shortcut-description"
           >
             <span className="inline-flex items-center gap-2">
               <Search aria-hidden="true" className="size-4" />
               Поиск
             </span>
-            <kbd className="pointer-events-none inline-flex h-5 items-center rounded border bg-background px-1.5 font-sans text-[10px] font-medium text-muted-foreground">
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none inline-flex h-5 items-center rounded border bg-background px-1.5 font-sans text-[10px] font-medium text-muted-foreground"
+            >
               ⌘K
             </kbd>
           </Button>
+          <span id="site-search-shortcut-description" className="sr-only">
+            Сочетание клавиш: Command K на macOS или Control K на Windows и
+            Linux.
+          </span>
           <Button
             type="button"
             variant="ghost"

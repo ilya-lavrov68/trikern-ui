@@ -111,7 +111,7 @@ export function ChartsPage() {
           <Button
             variant="outline"
             size="sm"
-            aria-label="Скачать данные активности в CSV"
+            aria-label="Скачать CSV с данными активности"
             onClick={() => downloadActivityCsv(data, range)}
           >
             <Download className="size-4" />
@@ -227,6 +227,9 @@ export function ChartsPage() {
                   stroke="var(--color-desktop)"
                   strokeWidth={2}
                   fill="url(#desktopFill)"
+                  isAnimationActive="auto"
+                  animationDuration={200}
+                  animationEasing="ease-out"
                 />
                 <Area
                   type="monotone"
@@ -234,6 +237,9 @@ export function ChartsPage() {
                   stroke="var(--color-mobile)"
                   strokeWidth={2}
                   fill="url(#mobileFill)"
+                  isAnimationActive="auto"
+                  animationDuration={200}
+                  animationEasing="ease-out"
                 />
               </AreaChart>
             </ChartContainer>
@@ -271,6 +277,9 @@ export function ChartsPage() {
                     outerRadius={82}
                     paddingAngle={3}
                     strokeWidth={0}
+                    isAnimationActive="auto"
+                    animationDuration={200}
+                    animationEasing="ease-out"
                   >
                     {traffic.map((entry) => (
                       <Cell key={entry.channel} fill={entry.color} />
@@ -337,11 +346,17 @@ export function ChartsPage() {
                   dataKey="desktop"
                   fill="var(--color-desktop)"
                   radius={[5, 5, 0, 0]}
+                  isAnimationActive="auto"
+                  animationDuration={200}
+                  animationEasing="ease-out"
                 />
                 <Bar
                   dataKey="mobile"
                   fill="var(--color-mobile)"
                   radius={[5, 5, 0, 0]}
+                  isAnimationActive="auto"
+                  animationDuration={200}
+                  animationEasing="ease-out"
                 />
               </BarChart>
             </ChartContainer>
@@ -397,6 +412,9 @@ export function ChartsPage() {
                   strokeWidth={2.5}
                   dot={{ r: 3, fill: "var(--color-value)" }}
                   activeDot={{ r: 5 }}
+                  isAnimationActive="auto"
+                  animationDuration={200}
+                  animationEasing="ease-out"
                 />
               </LineChart>
             </ChartContainer>
