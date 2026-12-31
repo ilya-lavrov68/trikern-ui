@@ -1,14 +1,24 @@
 import { Slider as SliderPrimitive } from "@base-ui/react/slider"
 import { cn } from "../lib/utils"
 
+type SliderProps = SliderPrimitive.Root.Props & {
+  /** Accessible names for the slider thumbs. */
+  getAriaLabel?: SliderPrimitive.Thumb.Props["getAriaLabel"]
+}
+
 function Slider({
   className,
   defaultValue,
   value,
   min = 0,
   max = 100,
+  getAriaLabel,
   ...props
-}: SliderPrimitive.Root.Props) {
+}: SliderProps) {
+  const rootAriaLabel = props["aria-label"]
+  const thumbAriaLabel =
+    getAriaLabel ??
+    (typeof rootAriaLabel === "string" ? () => rootAriaLabel : undefined)
   const _values = Array.isArray(value)
     ? value
     : Array.isArray(defaultValue)
@@ -40,6 +50,7 @@ function Slider({
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
+            getAriaLabel={thumbAriaLabel}
             className="cn-slider-thumb block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
           />
         ))}

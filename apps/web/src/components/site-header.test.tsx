@@ -22,6 +22,14 @@ test("the header keeps the three main sections and can restore system theme", as
   expect(screen.queryByRole("link", { name: "Blocks" })).toBeNull()
   expect(screen.queryByRole("link", { name: "Темы" })).toBeNull()
 
+  const searchButton = container.querySelector<HTMLButtonElement>(
+    '[aria-describedby="site-search-shortcut-description"]'
+  )
+  expect(searchButton?.getAttribute("aria-label")).toContain("Поиск")
+  expect(
+    container.querySelector("#site-search-shortcut-description")?.textContent
+  ).toContain("Control K")
+
   const github = screen.getByRole("button", { name: "GitHub" })
   const themeButton = screen.getByRole("button", {
     name: "Выбрать тему оформления",
@@ -44,7 +52,7 @@ test("the header keeps the three main sections and can restore system theme", as
   ).toBeTruthy()
 
   await user.click(themeButton)
-  const themeMenu = screen.getByRole("menu")
+  const themeMenu = await screen.findByRole("menu")
   expect(themeMenu.querySelectorAll('[role="menuitemradio"]')).toHaveLength(3)
   expect(screen.queryByText("Тема оформления")).toBeNull()
 

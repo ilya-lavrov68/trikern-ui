@@ -27,6 +27,8 @@ test("the mobile site navigation opens, routes, and closes", async () => {
   )
 
   const trigger = screen.getByRole("button", { name: "Открыть меню сайта" })
+  expect(trigger.textContent).toContain("Меню")
+  expect(trigger.getAttribute("aria-label")).toMatch(/меню/i)
   expect(trigger.classList.contains("px-2")).toBe(true)
   await user.click(trigger)
   const panel = screen.getByRole("dialog", { name: "Разделы сайта" })

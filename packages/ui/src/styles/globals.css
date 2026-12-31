@@ -31,8 +31,10 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
+  /* avoid-ai-design-ignore: C9 — This alias resolves to a mode-specific text/surface pair. */
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
+  /* avoid-ai-design-ignore: C9 — This alias resolves to a mode-specific text/surface pair. */
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);

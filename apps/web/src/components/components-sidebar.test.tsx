@@ -41,7 +41,7 @@ test("mobile component search closes its navigation popover before opening", asy
   )
 
   await user.click(
-    screen.getByRole("button", { name: "Открыть список компонентов" })
+    screen.getByRole("button", { name: "Открыть меню компонентов" })
   )
   const panel = screen.getByRole("dialog", { name: "Компоненты" })
   expect(panel.getAttribute("data-slot")).toBe("popover-content")
@@ -66,11 +66,11 @@ test("mobile component navigation can switch to another site section", async () 
   )
 
   await user.click(
-    screen.getByRole("button", { name: "Открыть список компонентов" })
+    screen.getByRole("button", { name: "Открыть меню компонентов" })
   )
   expect(screen.getByRole("navigation", { name: "Разделы сайта" })).toBeTruthy()
   expect(
-    screen.getByRole("button", { name: "Закрыть список компонентов" })
+    screen.getByRole("button", { name: "Закрыть меню компонентов" })
   ).toBeTruthy()
 
   await user.click(screen.getByRole("link", { name: "Документация" }))

@@ -69,6 +69,25 @@ export const components: ComponentEntry[] = [
     base: "base",
   },
   {
+    slug: "autocomplete",
+    name: "Autocomplete",
+    category: "Формы",
+    description:
+      "Свободный ввод с фильтруемыми подсказками и выбором варианта.",
+    exports: [
+      "Autocomplete",
+      "AutocompleteInput",
+      "AutocompleteContent",
+      "AutocompleteList",
+      "AutocompleteItem",
+      "AutocompleteGroup",
+      "AutocompleteGroupLabel",
+      "AutocompleteEmpty",
+    ],
+    base: "base",
+    docsUrl: `${baseDocs}/autocomplete`,
+  },
+  {
     slug: "avatar",
     name: "Avatar",
     category: "Обратная связь",
@@ -186,6 +205,16 @@ export const components: ComponentEntry[] = [
     exports: ["Checkbox"],
     base: "base",
     docsUrl: `${baseDocs}/checkbox`,
+  },
+  {
+    slug: "checkbox-group",
+    name: "Checkbox Group",
+    category: "Формы",
+    description:
+      "Объединяет флажки в доступную группу с общим значением и проверкой.",
+    exports: ["CheckboxGroup"],
+    base: "base",
+    docsUrl: `${baseDocs}/checkbox-group`,
   },
   {
     slug: "collapsible",
@@ -424,6 +453,21 @@ export const components: ComponentEntry[] = [
     docsUrl: `${baseDocs}/menubar`,
   },
   {
+    slug: "meter",
+    name: "Meter",
+    category: "Данные",
+    description: "Показывает текущее значение показателя в заданном диапазоне.",
+    exports: [
+      "Meter",
+      "MeterLabel",
+      "MeterValue",
+      "MeterTrack",
+      "MeterIndicator",
+    ],
+    base: "base",
+    docsUrl: `${baseDocs}/meter`,
+  },
+  {
     slug: "navigation-menu",
     name: "Navigation Menu",
     category: "Навигация",
@@ -438,6 +482,24 @@ export const components: ComponentEntry[] = [
       "NavigationMenuLink",
     ],
     base: "base",
+  },
+  {
+    slug: "number-field",
+    name: "Number Field",
+    category: "Формы",
+    description:
+      "Числовое поле с точным вводом, шагами и управлением с клавиатуры.",
+    exports: [
+      "NumberField",
+      "NumberFieldGroup",
+      "NumberFieldInput",
+      "NumberFieldDecrement",
+      "NumberFieldIncrement",
+      "NumberFieldScrubArea",
+      "NumberFieldScrubAreaCursor",
+    ],
+    base: "base",
+    docsUrl: `${baseDocs}/number-field`,
   },
   {
     slug: "pagination",
@@ -674,6 +736,23 @@ export const components: ComponentEntry[] = [
     description: "Группа переключателей с одиночным или множественным выбором.",
     exports: ["ToggleGroup", "ToggleGroupItem"],
     base: "base",
+  },
+  {
+    slug: "toolbar",
+    name: "Toolbar",
+    category: "Навигация",
+    description:
+      "Панель действий с логичной клавиатурной навигацией между контролами.",
+    exports: [
+      "Toolbar",
+      "ToolbarGroup",
+      "ToolbarButton",
+      "ToolbarLink",
+      "ToolbarInput",
+      "ToolbarSeparator",
+    ],
+    base: "base",
+    docsUrl: `${baseDocs}/toolbar`,
   },
   {
     slug: "tooltip",

@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { BookOpen, LayoutGrid, Layers3 } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import {
@@ -90,6 +91,22 @@ const searchGroups: { name: SearchGroupName; items: SearchItem[] }[] = [
   { name: "Компоненты", items: componentItems },
 ]
 
+function exactSearchGroups(searchQuery: string) {
+  const normalizedQuery = searchQuery.trim().toLocaleLowerCase()
+  if (!normalizedQuery) return []
+
+  return searchGroups.flatMap(({ name, items }) => {
+    const exactItems = items.filter((item) => {
+      const slug = item.path.slice(item.path.lastIndexOf("/") + 1)
+      return [item.title, slug].some(
+        (value) => value.trim().toLocaleLowerCase() === normalizedQuery
+      )
+    })
+
+    return exactItems.length > 0 ? [{ name, items: exactItems }] : []
+  })
+}
+
 function SearchGroupIcon({ group }: { group: SearchGroupName }) {
   const Icon =
     group === "Документация"
@@ -103,6 +120,9 @@ function SearchGroupIcon({ group }: { group: SearchGroupName }) {
 
 export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
+  const [searchQuery, setSearchQuery] = useState("")
+  const exactGroups = exactSearchGroups(searchQuery)
+  const groups = exactGroups.length > 0 ? exactGroups : searchGroups
 
   return (
     <CommandDialog
@@ -118,11 +138,13 @@ export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
       <Command
         label="Поиск по документации и компонентам"
         loop
+        shouldFilter={exactGroups.length === 0}
         className="h-[min(72vh,38rem)] rounded-none border-0 bg-popover p-0 text-popover-foreground"
       >
         <div className="site-search-input-shell shrink-0 border-b bg-popover px-4 py-3 pr-14">
           <CommandInput
             autoFocus
+            onValueChange={setSearchQuery}
             aria-label="Поиск по документации и компонентам"
             placeholder="Найти компонент, раздел или документацию…"
             className="text-base placeholder:text-muted-foreground/80"
@@ -132,7 +154,7 @@ export function SiteSearchDialog({ onClose }: { onClose: () => void }) {
           <CommandEmpty>
             Ничего не найдено. Проверьте запрос или введите другое слово.
           </CommandEmpty>
-          {searchGroups.map(({ name, items }) => (
+          {groups.map(({ name, items }) => (
             <CommandGroup key={name} heading={name}>
               {items.map((item) => (
                 <CommandItem

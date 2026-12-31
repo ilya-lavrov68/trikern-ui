@@ -161,7 +161,7 @@ export function ComponentsSidebarMobile({
   return (
     <MobileNavigationPopover
       title="Компоненты"
-      triggerLabel="список компонентов"
+      triggerLabel="меню компонентов"
       open={open}
       onOpenChange={setOpen}
       panelClassName="gap-6"

@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from "@trikern/ui/components/card"
 import { CodePanel } from "@/components/code-panel"
+import { NotFoundPage } from "@/pages/not-found-page"
 
 const pages = [
   {
@@ -212,11 +213,13 @@ type DocSlug = keyof typeof copy
 export function DocsPage() {
   const params = useParams()
   const location = useLocation()
-  const slug = (params.slug ??
-    (location.pathname === "/installation"
-      ? "installation"
-      : "start")) as DocSlug
-  const page = pages.find((item) => item.slug === slug) ?? pages[0]
+  const slug =
+    params.slug ??
+    (location.pathname === "/installation" ? "installation" : "start")
+  const page = pages.find((item) => item.slug === slug)
+
+  if (!page) return <NotFoundPage />
+
   const content = copy[page.slug as DocSlug]
   const code = commands[page.slug as DocSlug]
 

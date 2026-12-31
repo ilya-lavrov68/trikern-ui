@@ -7,6 +7,7 @@
     --glass-edge: rgb(0 0 0 / 12%);
     --glass-backdrop: rgb(0 0 0 / 42%);
     --glass-bar-fill: rgb(0 0 0 / 58%);
+    --glass-bar-fallback: #0f0f0f;
     --glass-saturate: 145%;
     --glass-blur: 12px;
     --glass-blur-compact: 8px;
@@ -61,8 +62,9 @@
     --primary-foreground: #000000;
     --secondary: rgb(255 255 255 / 12%);
     --secondary-foreground: #ffffff;
-    --muted: rgb(255 255 255 / 12%);
-    --muted-foreground: rgb(255 255 255 / 72%);
+    /* A dark neutral wash keeps the active item legible over light content. */
+    --muted: rgb(0 0 0 / 12%);
+    --muted-foreground: #f5f5f5;
     --accent: rgb(255 255 255 / 12%);
     --accent-foreground: #ffffff;
     --border: rgb(255 255 255 / 22%);
@@ -79,6 +81,10 @@
     backdrop-filter: blur(var(--glass-blur-bar)) saturate(var(--glass-saturate));
   }
 
+  .dark .cn-glass-bar {
+    --muted: rgb(255 255 255 / 12%);
+  }
+
   .cn-sheet-overlay.cn-mobile-nav-overlay {
     background-color: var(--glass-backdrop);
   }
@@ -89,6 +95,7 @@
   :is(
     .cn-alert-dialog-content,
     .cn-alert-dialog-content-aria,
+    .cn-autocomplete-content,
     .cn-combobox-content,
     .cn-combobox-content-aria,
     .cn-context-menu-content,
@@ -172,6 +179,7 @@
   :is(
     .cn-alert-dialog-content,
     .cn-alert-dialog-content-aria,
+    .cn-autocomplete-content,
     .cn-combobox-content,
     .cn-combobox-content-aria,
     .cn-context-menu-content,
@@ -216,6 +224,7 @@
   :is(
     .cn-alert-dialog-content,
     .cn-alert-dialog-content-aria,
+    .cn-autocomplete-content,
     .cn-combobox-content,
     .cn-combobox-content-aria,
     .cn-context-menu-content,
@@ -246,6 +255,10 @@
     .cn-tooltip-content-aria
   ) {
     background-color: var(--glass-fallback);
+  }
+
+  .cn-glass-bar {
+    background-color: var(--glass-bar-fallback);
   }
 }
 
@@ -259,6 +272,7 @@
   :is(
     .cn-alert-dialog-content,
     .cn-alert-dialog-content-aria,
+    .cn-autocomplete-content,
     .cn-combobox-content,
     .cn-combobox-content-aria,
     .cn-context-menu-content,
@@ -303,6 +317,7 @@
   :is(
     .cn-alert-dialog-content,
     .cn-alert-dialog-content-aria,
+    .cn-autocomplete-content,
     .cn-combobox-content,
     .cn-combobox-content-aria,
     .cn-context-menu-content,
@@ -333,5 +348,9 @@
     .cn-tooltip-content-aria
   ) {
     background-color: var(--glass-fallback);
+  }
+
+  .cn-glass-bar {
+    background-color: var(--glass-bar-fallback);
   }
 }
